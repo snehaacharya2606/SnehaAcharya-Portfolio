@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Map CSS variables into Tailwind v4 theme utilities */
+@theme inline {
+  /* Colors */
+  --color-surface: var(--color-surface);
+  --color-surface-dim: var(--color-surface-dim);
+  --color-surface-bright: var(--color-surface-bright);
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+  --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-marshmallow: var(--color-marshmallow);
+
+  --color-on-surface: var(--color-on-surface);
+  --color-on-surface-variant: var(--color-on-surface-variant);
+  --color-tertiary: var(--color-tertiary);
+  --color-bubble-dark: var(--color-bubble-dark);
+
+  --color-primary: var(--color-primary);
+  --color-primary-container: var(--color-primary-container);
+  --color-on-primary: var(--color-on-primary);
+  --color-on-primary-container: var(--color-on-primary-container);
+  --color-bubblegum-pink: var(--color-bubblegum-pink);
+  --color-bubblegum-hot: var(--color-bubblegum-hot);
+  --color-bubblegum-light: var(--color-bubblegum-light);
+
+  --color-secondary: var(--color-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-on-secondary-container: var(--color-on-secondary-container);
+  --color-bubble-mint: var(--color-bubble-mint);
+  --color-bubble-lilac: var(--color-bubble-lilac);
+
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
+
+  /* Spacing */
+  --spacing-space-xs: var(--spacing-space-xs);
+  --spacing-space-sm: var(--spacing-space-sm);
+  --spacing-space-md: var(--spacing-space-md);
+  --spacing-space-lg: var(--spacing-space-lg);
+  --spacing-space-xl: var(--spacing-space-xl);
+  --spacing-gutter: var(--spacing-gutter);
+  --spacing-gutter-mobile: var(--spacing-gutter-mobile);
+  --spacing-margin: var(--spacing-margin);
+  --spacing-margin-mobile: var(--spacing-margin-mobile);
+
+  /* Border Radius */
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+
+  /* Typography (populated by next/font/google in layout.js) */
+  --font-display: var(--font-bricolage), sans-serif;
+  --font-sans: var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+  --font-body-lg: var(--font-jakarta), sans-serif;
+  --font-body-md: var(--font-jakarta), sans-serif;
+  --font-body-sm: var(--font-jakarta), sans-serif;
+  --font-label-lg: var(--font-jetbrains), monospace;
+  --font-label-md: var(--font-jetbrains), monospace;
+  --font-label-sm: var(--font-jetbrains), monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-marshmallow);
+    color: var(--color-on-surface);
+  }
+
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+/* Reusable Pop Neo-Sticker Shadows */
+.pop-shadow {
+  box-shadow: var(--shadow-pop);
+}
+
+.pop-shadow-sm {
+  box-shadow: var(--shadow-pop-sm);
+}
+
+.pop-shadow-mint {
+  box-shadow: var(--shadow-pop-mint);
+}
+
+.pop-shadow-lilac {
+  box-shadow: var(--shadow-pop-lilac);
+}
+
+.pop-card-shadow {
+  box-shadow: var(--shadow-pop-card);
+}
+
+.pop-card-shadow:hover {
+  box-shadow: var(--shadow-pop-card-hover);
+}
+
+/* Decorative Bubble Gloss & Wavy Divider */
+.bubble-gloss {
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, 0.95),
+    rgba(254, 226, 236, 0.5) 50%,
+    rgba(224, 109, 136, 0.2) 100%
+  );
+}
+
+.wavy-border {
+  background-image: radial-gradient(
+    circle at 10px -5px,
+    transparent 12px,
+    var(--color-surface-container) 13px
+  );
+  background-size: 20px 20px;
+}
+
+/* Floating Bubble Keyframes */
+@keyframes bubbleFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+@keyframes bubblePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.animate-bubble-float {
+  animation: bubbleFloat 5s ease-in-out infinite;
+}
+
+.animate-bubble-pulse {
+  animation: bubblePulse 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-bubble-float,
+  .animate-bubble-pulse {
+    animation: none;
+  }
+}
