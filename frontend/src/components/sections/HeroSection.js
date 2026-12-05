@@ -4,6 +4,8 @@ import StickerBadge from "@/components/ui/StickerBadge";
 import BubbleButton from "@/components/ui/BubbleButton";
 import Icon from "@/components/ui/Icon";
 import RevealBox from "@/components/ui/RevealBox";
+import ParallaxLayer from "@/components/ui/ParallaxLayer";
+import InteractiveSticker from "@/components/ui/InteractiveSticker";
 
 /**
  * Hero section at the top of the portfolio page.
@@ -24,40 +26,46 @@ function HeroSection() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
         {/* Left Column: Intro Copy & CTAs */}
         <RevealBox className="lg:col-span-7 flex flex-col items-start">
-          {/* Sticker Pill Badges */}
+          {/* Sticker Pill Badges (click to pop) */}
           <div className="flex flex-wrap items-center gap-2.5 mb-5">
-            <StickerBadge
-              emoji={badges[0].emoji}
-              variant="pink"
-              className="uppercase rotate-[-1.5deg] hover:rotate-0 transition-transform"
-            >
-              {badges[0].text}
-            </StickerBadge>
+            <InteractiveSticker>
+              <StickerBadge
+                emoji={badges[0].emoji}
+                variant="pink"
+                className="uppercase rotate-[-1.5deg] hover:rotate-0 transition-transform"
+              >
+                {badges[0].text}
+              </StickerBadge>
+            </InteractiveSticker>
 
-            <StickerBadge
-              emoji={badges[1].emoji}
-              variant="mint"
-              className="rotate-[1deg]"
-            >
-              {badges[1].text}
-            </StickerBadge>
+            <InteractiveSticker>
+              <StickerBadge
+                emoji={badges[1].emoji}
+                variant="mint"
+                className="rotate-[1deg]"
+              >
+                {badges[1].text}
+              </StickerBadge>
+            </InteractiveSticker>
 
-            <StickerBadge
-              emoji={badges[2].emoji}
-              variant="neutral"
-              className="font-semibold"
-            >
-              {badges[2].text}
-            </StickerBadge>
+            <InteractiveSticker>
+              <StickerBadge
+                emoji={badges[2].emoji}
+                variant="neutral"
+                className="font-semibold"
+              >
+                {badges[2].text}
+              </StickerBadge>
+            </InteractiveSticker>
           </div>
 
           {/* Display Heading */}
           <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-on-surface mb-5 leading-[1.1] tracking-tight">
-            Crafting{" "}
+            Building{" "}
             <span className="text-bubblegum-pink underline decoration-wavy decoration-bubblegum-pink/50">
-              bulletproof
+              resilient
             </span>{" "}
-            tests &amp; thoughtful software.
+            web apps &amp; thoughtful software.
           </h1>
 
           {/* Bio Paragraph */}
@@ -66,12 +74,14 @@ function HeroSection() {
             <strong className="text-on-surface font-bold bg-bubblegum-light px-1.5 py-0.5 rounded-md border border-outline-variant">
               Sneha Acharya
             </strong>
-            . With an analytical QA foundation and a passion for engineering, I
-            bridge automated test rigor (
-            <span className="font-semibold text-primary">Playwright, k6</span>)
-            with modern full-stack web experiences (
-            <span className="font-semibold text-primary">Next.js, NestJS</span>
-            ). Every edge-case handled; every flow refined with care.
+            . I&apos;m a full-stack developer building modern web applications
+            with{" "}
+            <span className="font-semibold text-primary">
+              React, Next.js, NestJS, PostgreSQL, and Tailwind CSS
+            </span>
+            . Grounded in an analytical QA background and transitioning into
+            full-time development, I handle edge-cases thoroughly and craft
+            interfaces that feel effortless to use.
           </p>
 
           {/* Primary & Secondary CTA Buttons */}
@@ -101,28 +111,38 @@ function HeroSection() {
           </div>
         </RevealBox>
 
-        {/* Right Column: Portrait Card & Floating Stickers */}
+        {/* Right Column: Portrait Card & Floating Layered Stickers */}
         <RevealBox delayMs={120} className="lg:col-span-5 relative">
-          {/* Top-Right Sticker */}
-          <div className="hidden sm:flex items-center gap-1.5 absolute -top-4 -right-2 z-20 bg-white border-2 border-bubblegum-pink px-4 py-1.5 rounded-full pop-shadow rotate-3 hover:rotate-0 transition-transform">
-            <span aria-hidden="true" className="text-sm">
-              {portrait.topSticker.emoji}
-            </span>
-            <span className="font-label-md text-xs font-bold text-bubblegum-hot uppercase">
-              {portrait.topSticker.text}
-            </span>
-          </div>
+          {/* Top-Right Parallax Sticker */}
+          <ParallaxLayer
+            depth={20}
+            className="hidden sm:block absolute -top-4 -right-2 z-20"
+          >
+            <InteractiveSticker>
+              <div className="flex items-center gap-1.5 bg-white border-2 border-bubblegum-pink px-4 py-1.5 rounded-full pop-shadow rotate-3 hover:rotate-0 transition-transform">
+                <span className="font-label-md text-xs font-bold text-bubblegum-hot uppercase">
+                  {portrait.topSticker.text}
+                </span>
+              </div>
+            </InteractiveSticker>
+          </ParallaxLayer>
 
-          {/* Bottom-Left Mint Sticker */}
-          <div className="hidden sm:flex items-center gap-1.5 absolute -bottom-3 -left-3 z-20 bg-secondary-container border-2 border-secondary px-3 py-1 rounded-full pop-shadow-mint -rotate-3 hover:rotate-0 transition-transform">
-            <span aria-hidden="true">{portrait.bottomSticker.emoji}</span>
-            <span className="font-label-md text-[11px] font-bold text-on-secondary-container">
-              {portrait.bottomSticker.text}
-            </span>
-          </div>
+          {/* Bottom-Left Mint Parallax Sticker */}
+          <ParallaxLayer
+            depth={-16}
+            className="hidden sm:block absolute -bottom-3 -left-3 z-20"
+          >
+            <InteractiveSticker>
+              <div className="flex items-center gap-1.5 bg-secondary-container border-2 border-secondary px-3 py-1 rounded-full pop-shadow-mint -rotate-3 hover:rotate-0 transition-transform">
+                <span className="font-label-md text-[11px] font-bold text-on-secondary-container">
+                  {portrait.bottomSticker.text}
+                </span>
+              </div>
+            </InteractiveSticker>
+          </ParallaxLayer>
 
           {/* Framed Portrait Card */}
-          <div className="bg-white p-4 rounded-3xl border-[3px] border-bubblegum-pink/40 pop-card-shadow transition-all duration-300 relative group">
+          <div className="bg-white p-4 rounded-3xl border-[3px] border-bubblegum-pink/40 pop-card-shadow spring-card relative group">
             <div className="overflow-hidden rounded-2xl bg-surface-container aspect-[3/4] relative border border-outline-variant">
               <Image
                 src={portrait.src}

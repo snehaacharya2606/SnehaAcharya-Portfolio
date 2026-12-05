@@ -7,18 +7,19 @@ A responsive, learning-focused full-stack portfolio website built **screen by sc
 ## Project Structure
 
 ```text
-Sneha-Portfolio/
+SnehaAcharya-Portfolio/
 ├── frontend/                   # Next.js (App Router, JavaScript, Tailwind CSS)
 │   ├── public/
 │   │   └── images/             # Local image assets (sneha-portrait.jpg)
 │   └── src/
-│       ├── app/                # App Router pages, root layout, globals.css
+│       ├── app/                # App Router pages, root layout, globals.css, icon.svg
 │       ├── components/
 │       │   ├── layout/         # Header.js, Footer.js
-│       │   ├── sections/       # HeroSection.js, PhilosophySection.js, SelectedWorksSection.js
-│       │   └── ui/             # Reusable UI primitives (BubbleButton, StickerBadge, ProjectCard, Icon, RevealBox)
+│       │   ├── sections/       # HeroSection.js, PhilosophySection.js, SelectedWorksSection.js, ResumeSection.js, ContactSection.js
+│       │   ├── ui/             # Reusable UI primitives (BubbleButton, StickerBadge, ProjectCard, Icon, RevealBox, ParallaxLayer, InteractiveSticker, MotionToggle)
+│       ├── context/            # React Context providers (MotionContext.js)
 │       ├── data/               # Centralized portfolio copy & navigation data
-│       ├── hooks/              # Custom React hooks (useRevealOnScroll.js)
+│       ├── hooks/              # Custom React hooks (useRevealOnScroll.js, useMouseParallax.js, useScrollProgress.js)
 │       └── styles/             # Centralized CSS variables (tokens.css)
 ├── backend/                    # NestJS (JavaScript) — will be added when Contact Form API is built
 ├── README.md
@@ -92,5 +93,6 @@ No environment variables are required yet for the frontend-only Hero & Layout mi
 - [x] Responsive `Header`, `HeroSection`, and `Footer`
 - [x] Section 01: Philosophy & Mindset (`#vision`)
 - [x] Section 02: Selected Projects & Impact (`#selected-works`)
-- [ ] Section 03: Experience Timeline & Skills (`#resume`)
-- [ ] Section 04: Contact & NestJS Backend API (`#contact`)
+- [x] Section 03: Experience Timeline & Skills (`#resume`)
+- [x] Section 04: Contact (`#contact`)
+- [ ] Backend (NestJS): Interactive Contact Form API (optional next step)

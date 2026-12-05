@@ -4,105 +4,73 @@
 import snehaPortrait from "../../public/images/sneha-portrait.jpg";
 
 export const NAV_LINKS = [
-  { label: "Work", emoji: "🍬", href: "#selected-works", hasPing: true },
-  { label: "Philosophy", emoji: "🧠", href: "#vision" },
-  { label: "Experience", emoji: "⚡", href: "#resume" },
-  { label: "Contact", emoji: "💌", href: "#contact" },
+  { label: "Philosophy", href: "#vision" },
+  { label: "Work", href: "#selected-works" },
+  { label: "Experience", href: "#resume" },
 ];
 
 export const HERO_DATA = {
   badges: [
-    { text: "Bubblegum Logic", emoji: "💖", variant: "pink" },
-    { text: "ZERO BUGS VIBES", emoji: "🫧", variant: "mint" },
-    { text: "BREAK & BUILD", emoji: "⚡", variant: "neutral" },
+    { text: "Bubblegum Logic", variant: "pink" },
+    { text: "CLEAN CODE VIBES", variant: "mint" },
+    { text: "BUILD & SHIP", variant: "neutral" },
   ],
-  statText: "✨ 100% Analytical Mindset · Tested over 500+ CI/CD Runs",
+  statText: "Full-Stack Engineering · Analytical Mindset",
   portrait: {
     src: snehaPortrait,
     alt: "Sneha Acharya Portrait",
     topSticker: {
-      emoji: "🍬",
-      text: "Crafting & Testing with Care",
+      text: "Building & Shipping with Care",
     },
     bottomSticker: {
-      emoji: "🫧",
-      text: "Bug-Resistant Guarantee",
+      text: "Edge-Case Ready",
     },
-    location: "Mumbai, India · Open for QA & Dev roles",
+    location: "Mumbai, India · Open for Full-Stack & Frontend Dev roles",
   },
 };
 
 export const PHILOSOPHY_DATA = {
   badge: {
-    emoji: "🌸",
     text: "01 / PHILOSOPHY & MINDSET",
   },
-  title: "The QA-to-Developer Evolution",
+  title: "Engineering With Quality Built In",
   subtitle:
-    "Analytical thinker in tech & life. Having rigorously broken systems to prevent failure, now building clean, resilient software.",
+    "Analytical thinker in tech & life. Having learned how production systems break under real traffic, I now build clean, resilient full-stack software.",
   quote: {
-    emoji: "💡",
-    text: "“Great software isn’t just code that runs—it’s software rigorously validated, gracefully architected, and built with empathy for the human using it.”",
+    text: "“Great software isn’t just code that runs—it’s software gracefully architected, resilient to edge-cases, and built with empathy for the human using it.”",
   },
   pillars: [
     {
-      id: "qa-discipline",
-      emoji: "✨",
+      id: "quality-architecture",
       tone: "pink",
-      title: "Analytical QA Discipline",
+      title: "Quality-First Architecture",
       description:
-        "My engineering mindset was forged in QA: uncovering brittle failure states, measuring p95 latency under stress, and crafting resilient end-to-end suites. I don’t just build happy paths; I design systems prepared for the chaos of real user input.",
+        "Starting in engineering QA taught me how real applications fail—slow queries, brittle states, and unexpected user input. As a developer, I build resilient systems and clean APIs designed to prevent those failures from day one.",
     },
     {
       id: "product-craft",
-      emoji: "🎀",
       tone: "mint",
-      title: "Product Craft & Engineering",
+      title: "Full-Stack Product Craft",
       description:
-        "Transitioning to full-stack development lets me solve defects at the root cause. From type-safe APIs in NestJS to fluid, accessible user interfaces in Next.js and Tailwind, I bring an organized, detail-focused craft to modern software delivery.",
+        "From modular backend services in NestJS and PostgreSQL to responsive, accessible interfaces in React, Next.js, and Tailwind CSS, I focus on solving root causes and delivering polished user experiences.",
     },
   ],
 };
 
 export const SELECTED_WORKS_DATA = {
   badge: {
-    emoji: "🍭",
     text: "02 / SELECTED PROJECTS & IMPACT",
   },
-  title: "Featured Engineering & QA Work",
+  title: "Featured Engineering Work",
   periodBadge: {
-    emoji: "✨",
     text: "2023 — 2025 Portfolio",
   },
   projects: [
     {
-      id: "icr-playwright",
-      category: "01 / AUTOMATED QA SYSTEM",
-      emoji: "🫧",
+      id: "fullstack-commerce",
+      category: "01 / FULL-STACK APPLICATION",
       tone: "pink",
       delayMs: 0,
-      title: "India Crypto Research — Playwright QA Suite",
-      description:
-        "Engineered an end-to-end test automation architecture using Playwright and JavaScript for a high-traffic research platform. Features CI/CD regression pipelines, cross-browser snapshots, and automated flaky-test triage.",
-      tags: ["Playwright", "JavaScript", "Allure Reports"],
-    },
-    {
-      id: "icr-k6-load",
-      category: "02 / LOAD & PERFORMANCE",
-      emoji: "⚡",
-      tone: "mint",
-      delayMs: 100,
-      title: "ICR Performance Dashboard & k6 Load Suite",
-      description:
-        "Designed rigorous stress and soak testing protocols using k6, paired with a custom HTML report dashboard to measure API throughput, server stress thresholds, and latency bottlenecks under load.",
-      tags: ["k6", "Custom HTML Report", "Load Testing", "Performance Profiling"],
-    },
-    {
-      id: "fullstack-commerce",
-      category: "03 / FULL-STACK APPLICATION",
-      emoji: "🛍️",
-      tone: "pink",
-      delayMs: 150,
       title: "Full-Stack Commerce & Web Platform",
       description:
         "Production-ready web application built with React, NestJS modular backend, PostgreSQL, and Tailwind CSS. Includes JWT authentication, Stripe checkout orchestration, and clean relational schema modeling.",
@@ -110,29 +78,112 @@ export const SELECTED_WORKS_DATA = {
     },
     {
       id: "custom-utm-tracker",
-      category: "04 / INTERNAL TOOLING & ROI",
-      emoji: "💰",
+      category: "02 / FULL-STACK INTERNAL TOOLING",
       tone: "mint",
-      delayMs: 200,
+      delayMs: 100,
       title: "Custom UTM Analytics & Link Tracker",
       description:
         "Developed a lightweight in-house UTM attribution and link generator with React, NestJS, PostgreSQL, and Tailwind CSS to replace paid SaaS tools, saving $25/month in recurring costs.",
       highlight: "$25/month",
       tags: ["React", "NestJS", "PostgreSQL", "Tailwind CSS"],
     },
+    {
+      id: "icr-k6-load",
+      category: "03 / PERFORMANCE & ANALYTICS",
+      tone: "pink",
+      delayMs: 150,
+      title: "ICR Performance Dashboard & k6 Load Suite",
+      description:
+        "Built load and stress benchmarks using k6 paired with a custom HTML report dashboard to profile API throughput, server thresholds, and latency bottlenecks under traffic.",
+      tags: ["k6", "Custom HTML Report", "Performance Profiling"],
+    },
+    {
+      id: "icr-playwright",
+      category: "04 / ENGINEERING AUTOMATION",
+      tone: "mint",
+      delayMs: 200,
+      title: "India Crypto Research — Regression Automation",
+      description:
+        "Engineered an end-to-end regression suite using Playwright and JavaScript for a high-traffic web platform, supporting CI/CD release confidence and cross-browser stability.",
+      tags: ["Playwright", "JavaScript", "Allure Reports"],
+    },
   ],
   otherTools: [
     {
       id: "reporting",
       label: "Reporting Tool",
-      emoji: "📊",
       tools: ["Azure DevOps"],
     },
     {
       id: "deployment",
       label: "Deployment",
-      emoji: "🚀",
       tools: ["Jenkins", "Docker"],
+    },
+  ],
+};
+
+export const RESUME_DATA = {
+  badge: {
+    text: "03 / RESUME & JOURNEY",
+  },
+  title: "Experience Timeline",
+  subtitle:
+    "1.5+ years as a Jr. QA Engineer — including 8 months of hands-on full-stack production development (features, SEO, bug fixes, and internal tools) while transitioning into full-time Developer roles.",
+  highlightPill: "QA to Dev Transition",
+  roles: [
+    {
+      id: "icr-qa-dev",
+      title: "Jr. QA Engineer (with Active Dev Contributions)",
+      status: "CURRENT",
+      organization: "India Crypto Research",
+      summary:
+        "1.5+ years of experience starting in QA and expanding into 8 months of direct React, NestJS, and PostgreSQL production development — shipping UI & backend features, SEO implementations, critical bug fixes, and internal tooling (such as the custom UTM tracker saving $25/mo), alongside Playwright and k6 automation.",
+      period: "1.5+ Years · 2025 – Present",
+    },
+  ],
+  skillPillars: [
+    {
+      id: "fullstack-dev",
+      title: "Full-Stack Development",
+      skills:
+        "React, Next.js, NestJS, JavaScript, Node.js, Express, PostgreSQL, REST APIs, Tailwind CSS.",
+    },
+    {
+      id: "engineering-delivery",
+      title: "Engineering & Delivery",
+      skills:
+        "Git / GitHub, Azure DevOps (Reporting tool), Jenkins, Docker, SEO Implementation, Internal Tooling.",
+    },
+    {
+      id: "testing-performance",
+      title: "Testing & Performance",
+      skills:
+        "Playwright (JavaScript), k6 Load Testing, Custom HTML Reports, Postman API Testing.",
+    },
+  ],
+};
+
+export const CONTACT_DATA = {
+  badge: {
+    text: "04 / GET IN TOUCH",
+  },
+  description:
+    "Looking for a full-stack developer who builds clean React, Next.js, and NestJS applications and treats every edge-case with care? I’d love to connect and collaborate on your team.",
+  email: "snehaacharya2606@gmail.com",
+  phoneDisplay: "+91 8828074754",
+  phoneHref: "tel:+918828074754",
+  socials: [
+    {
+      id: "github",
+      label: "GitHub",
+      href: "https://github.com/snehaacharya2606",
+      icon: "code",
+    },
+    {
+      id: "linkedin",
+      label: "LinkedIn",
+      href: "https://linkedin.com",
+      icon: "external",
     },
   ],
 };

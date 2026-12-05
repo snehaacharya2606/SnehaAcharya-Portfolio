@@ -55,9 +55,6 @@ function SelectedWorksSection() {
       <RevealBox delayMs={250} className="mt-8">
         <div className="bg-white p-5 sm:p-6 rounded-2xl border-2 border-outline-variant pop-shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-2 shrink-0">
-            <span aria-hidden="true" className="text-base">
-              🛠️
-            </span>
             <span className="font-label-sm text-xs uppercase tracking-wider text-bubblegum-hot font-bold">
               Other Tools &amp; Workflow
             </span>
@@ -67,12 +64,12 @@ function SelectedWorksSection() {
             {otherTools.map((group) => (
               <div key={group.id} className="flex flex-wrap items-center gap-2">
                 <span className="font-label-sm text-xs font-semibold text-on-surface-variant">
-                  {group.emoji} {group.label}:
+                  {group.label}:
                 </span>
                 {group.tools.map((tool) => (
                   <span
                     key={tool}
-                    className="font-label-sm text-xs font-semibold text-bubble-dark bg-marshmallow px-3 py-1 rounded-full border border-outline-variant"
+                    className="font-label-sm text-xs font-semibold text-bubble-dark bg-marshmallow px-3 py-1 rounded-full border border-outline-variant hover:border-bubblegum-pink tag-pop"
                   >
                     {tool}
                   </span>

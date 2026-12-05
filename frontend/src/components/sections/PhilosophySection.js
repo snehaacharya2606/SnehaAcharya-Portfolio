@@ -26,7 +26,6 @@ function PhilosophySection() {
           {/* Left Column: Section Badge & Summary */}
           <RevealBox className="lg:col-span-4">
             <StickerBadge
-              emoji={badge.emoji}
               variant="section"
               className="font-label-sm uppercase tracking-wider mb-3"
             >
@@ -44,13 +43,7 @@ function PhilosophySection() {
 
           {/* Right Column: Featured Quote + 2 Mindset Pillar Cards */}
           <div className="lg:col-span-8 flex flex-col gap-6">
-            <RevealBox className="bg-white p-6 md:p-8 rounded-3xl border-2 border-bubblegum-pink pop-shadow relative">
-              <span
-                aria-hidden="true"
-                className="text-3xl sm:text-4xl absolute -top-5 -left-2 sm:-left-3 bg-secondary-container px-2 py-0.5 rounded-full border border-secondary shadow-sm"
-              >
-                {quote.emoji}
-              </span>
+            <RevealBox className="bg-white p-6 md:p-8 rounded-3xl border-2 border-bubblegum-pink pop-shadow spring-card relative">
 
               <blockquote className="font-display font-bold text-2xl sm:text-3xl text-on-surface leading-snug pt-2">
                 {quote.text}
@@ -68,14 +61,8 @@ function PhilosophySection() {
                 return (
                   <article
                     key={pillar.id}
-                    className="bg-white p-6 rounded-2xl border-2 border-outline-variant hover:border-bubblegum-pink pop-shadow-sm transition-all"
+                    className="bg-white p-6 rounded-2xl border-2 border-outline-variant hover:border-bubblegum-pink pop-shadow-sm spring-card"
                   >
-                    <div
-                      aria-hidden="true"
-                      className={`w-10 h-10 rounded-full flex items-center justify-center text-xl mb-3 border ${iconToneClass}`}
-                    >
-                      {pillar.emoji}
-                    </div>
 
                     <h3 className="font-display font-bold text-xl text-on-surface mb-2">
                       {pillar.title}

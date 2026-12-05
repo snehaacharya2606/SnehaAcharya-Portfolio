@@ -54,11 +54,16 @@ Loaded via `next/font/google` in `frontend/src/app/layout.js` and mapped in `glo
 
 - **Margins:** `1.25rem` on mobile (`px-margin-mobile`), `3rem` on tablet/desktop (`md:px-margin`), constrained inside `max-w-7xl`.
 - **Border Radius:** Pills use `rounded-full` (`9999px`), cards use `rounded-2xl` / `rounded-3xl`, inline text highlights use `rounded-md`.
+- **Favicon:** Custom Soothing Bubblegum monogram badge at `frontend/src/app/icon.svg` (`#e06d88` badge, `#cb5672` offset shadow, white `SA` lettering).
 - **Shadows (in `globals.css`):**
   - `.pop-shadow`: `4px 4px 0px #e06d88` (primary CTAs & floating stickers)
   - `.pop-shadow-sm`: `2.5px 2.5px 0px #e06d88` (navbar CTA, secondary buttons, badges)
   - `.pop-shadow-mint`: `4px 4px 0px #2e7d62` (mint guarantee sticker)
   - `.pop-card-shadow`: `6px 6px 0px #eed5dc` → transitions to `8px 8px 0px #e06d88` on hover
+- **Interactive Motion & Spring Physics (in `tokens.css` & `globals.css`):**
+  - `--ease-spring`: `cubic-bezier(0.34, 1.56, 0.64, 1)` used by `.spring-card` (`translateY(-4px)` hover lift) and `.tag-pop` (`translateY(-2px) rotate(-1.5deg)` tag micro-tilt).
+  - `.animate-sticker-pop`: 380ms bounce-wiggle triggered when clicking Hero stickers (`InteractiveSticker`).
+  - `html[data-motion-paused="true"]`: Freezes ambient/hover animations when the visitor clicks `Pause motion` (`MotionToggle`).
 
 ---
 
@@ -77,10 +82,15 @@ Following our decision to adapt the **Soothing Bubblegum** theme consistently ac
 | :--- | :--- | :--- |
 | `StickerBadge` | `src/components/ui/StickerBadge.js` | Pill sticker with `pink`, `section`, `mint`, `neutral`, and `lightPink` variants |
 | `BubbleButton` | `src/components/ui/BubbleButton.js` | Primary/secondary pill button or Next.js `<Link>` with tactile hover/active press offset |
-| `Icon` | `src/components/ui/Icon.js` | Lightweight inline SVG icon renderer (`arrowDown`, `arrowRight`, `northEast`, `menu`, `close`, `code`, `external`) |
+| `Icon` | `src/components/ui/Icon.js` | Lightweight inline SVG icon renderer (`arrowDown`, `arrowRight`, `northEast`, `menu`, `close`, `code`, `external`, `mail`, `phone`, `pause`, `play`) |
 | `RevealBox` | `src/components/ui/RevealBox.js` | Scroll-triggered fade-up wrapper powered by `useRevealOnScroll` |
-| `Header` | `src/components/layout/Header.js` | Fixed glassmorphic navbar with responsive mobile drawer |
+| `ParallaxLayer` | `src/components/ui/ParallaxLayer.js` | Pointer-reactive depth wrapper powered by `useMouseParallax` |
+| `InteractiveSticker` | `src/components/ui/InteractiveSticker.js` | Click-to-pop, tilt-toggling button wrapper for Hero stickers |
+| `MotionToggle` | `src/components/ui/MotionToggle.js` | Floating bottom-right `Pause motion` / `Resume motion` accessibility pill |
+| `Header` | `src/components/layout/Header.js` | Fixed glassmorphic navbar with scroll progress bar, active section highlight, and responsive mobile drawer |
 | `Footer` | `src/components/layout/Footer.js` | Bottom site bar with copyright and section anchor links |
 | `PhilosophySection` | `src/components/sections/PhilosophySection.js` | Full-bleed `surface-container-low` section (`#vision`) with `border-y-2 border-outline-variant`, 4/8 column split, quote card, and 2 mindset pillar cards |
 | `ProjectCard` | `src/components/ui/ProjectCard.js` | Reusable `rounded-3xl` card with `pink`/`mint` tone styling, corner emoji orb, `.pop-card-shadow`, category pill, arrow badge, and tech-stack tag chips |
 | `SelectedWorksSection` | `src/components/sections/SelectedWorksSection.js` | `max-w-7xl` section (`#selected-works`) with responsive `md:flex-row` header + `2023 — 2025 Portfolio` badge, 2-column `ProjectCard` grid, and compact `Other Tools & Workflow` strip |
+| `ResumeSection` | `src/components/sections/ResumeSection.js` | Full-bleed `surface-container-low` section (`#resume`) with `border-y-2 border-outline-variant`, 4/8 column experience role card (with `CURRENT` mint pill & date badge), and 3-column skills pillar row |
+| `ContactSection` | `src/components/sections/ContactSection.js` | `max-w-7xl` section (`#contact`) with decorative corner `.bubble-gloss` orb, primary email pill, phone pill, external social buttons, and live mint availability badge |

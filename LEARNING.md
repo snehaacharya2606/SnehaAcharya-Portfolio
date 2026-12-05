@@ -297,6 +297,65 @@ This file is a continuously updated learning reference for everything **actually
 
 ---
 
+### 1.10 Next.js `<Link>` vs. HTML `<a>` for External & Protocol Links (`ContactSection.js`)
+1. **Concept:** Knowing when to use Next.js `<Link>` vs. a standard HTML `<a>` tag.
+2. **Purpose:** Uses client-side routing for in-app pages/anchors (`<Link>`) while letting the browser handle external websites, `mailto:`, and `tel:` links safely (`<a>`).
+3. **Problem:** Wrapping `mailto:`, `tel:`, or third-party URLs in `<Link>` adds unnecessary router logic, whereas external links also need `rel="noopener noreferrer"` for tab security.
+4. **Implementation:** `frontend/src/components/sections/ContactSection.js` vs. `Header.js`.
+   ```javascript
+   // Protocol links (mailto / tel) and external URLs use <a>
+   <a href={`mailto:${email}`} className="...">
+     <span>{email}</span>
+   </a>
+
+   <a href={social.href} target="_blank" rel="noopener noreferrer" className="...">
+     <span>{social.label}</span>
+   </a>
+   ```
+5. **Line-by-line explanation:**
+   - `href="mailto:..."` and `href="tel:..."` tell the operating system to open the user's email client or phone dialer.
+   - `target="_blank"` opens GitHub/LinkedIn in a new tab, and `rel="noopener noreferrer"` prevents the opened external tab from accessing your page's `window.opener` object.
+6. **Project connection:** `Header.js` and `Footer.js` use `<Link>` for `#vision`, `#selected-works`, `#resume`, and `#contact`, while `ContactSection.js` uses `<a>` for `mailto:`, `tel:`, GitHub, and LinkedIn.
+7. **Key takeaways:** Use `<Link>` for routes/anchors inside your Next.js app; use `<a>` for external sites (`target="_blank" rel="noopener noreferrer"`), `mailto:`, and `tel:`.
+
+---
+
+### 1.11 React Context for Global UI State (`MotionContext.js` & `MotionToggle.js`)
+1. **Concept:** Sharing state across unrelated components using `createContext` and `useContext`.
+2. **Purpose:** Lets the `MotionToggle` button pause or resume animations everywhere—both in CSS (`globals.css`) and in JavaScript hooks like `useMouseParallax`—without passing `isMotionPaused` as a prop through every component.
+3. **Problem:** Without Context, we would have to store `isMotionPaused` in `layout.js` and pass it down manually into `HeroSection`, `ParallaxLayer`, `InteractiveSticker`, and every background bubble ("prop drilling").
+4. **Implementation:** `frontend/src/context/MotionContext.js` and `frontend/src/components/ui/MotionToggle.js`.
+   ```javascript
+   // MotionContext.js (simplified)
+   const MotionContext = createContext({
+     isMotionPaused: false,
+     toggleMotion: () => {},
+   });
+
+   export function MotionProvider({ children }) {
+     const [isMotionPaused, setIsMotionPaused] = useState(false);
+     // Syncs with OS prefers-reduced-motion and sets <html data-motion-paused="...">
+     return (
+       <MotionContext.Provider value={{ isMotionPaused, toggleMotion }}>
+         {children}
+       </MotionContext.Provider>
+     );
+   }
+
+   export function useMotion() {
+     return useContext(MotionContext);
+   }
+   ```
+5. **Line-by-line explanation:**
+   - `createContext(...)` creates a shared channel holding `isMotionPaused` and `toggleMotion`.
+   - `MotionProvider` wraps the app in `app/layout.js` so every component inside `<body>` can read the current motion preference.
+   - `useMotion()` is a tiny wrapper around `useContext(MotionContext)` so components can simply call `const { isMotionPaused, toggleMotion } = useMotion()`.
+6. **Project connection:** `MotionProvider` wraps `app/layout.js`; `MotionToggle.js`, `useMouseParallax.js`, and `InteractiveSticker.js` consume `useMotion()`.
+7. **Alternatives:** Passing `isMotionPaused` through props (messy across nested Server/Client boundaries).
+8. **Key takeaways:** Use React Context when many distant components need the same global setting (such as theme or motion preferences).
+
+---
+
 ## 2. Tailwind CSS & Design System Concepts
 
 ### 2.1 Utility-First CSS in Tailwind
@@ -426,6 +485,66 @@ This file is a continuously updated learning reference for everything **actually
 
 ---
 
+### 2.7 Responsive Flex Direction & Pill Alignment (`ResumeSection.js`)
+1. **Concept:** Switching a card from stacked (`flex-col`) on mobile to horizontal (`sm:flex-row`) on larger screens while keeping status/date pills crisp with `shrink-0`, `whitespace-nowrap`, and `self-start`.
+2. **Purpose:** Keeps long role descriptions readable beside a date pill (`1.8 Years Total · 2023 – Present`) on desktop without squishing or wrapping the pill text awkwardly on phones.
+3. **Implementation:** `frontend/src/components/sections/ResumeSection.js`.
+   ```javascript
+   <article className="bg-white p-6 sm:p-7 rounded-2xl border-2 border-bubblegum-pink pop-shadow flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+     <div className="flex flex-col gap-2">...</div>
+     <span className="font-label-sm text-xs ... shrink-0 self-start sm:self-auto ... whitespace-nowrap">
+       {role.period}
+     </span>
+   </article>
+   ```
+4. **Line-by-line explanation:**
+   - `flex-col sm:flex-row` stacks the description above the date pill on narrow screens and places them side by side at `>= 640px`.
+   - `sm:items-baseline` aligns the date pill cleanly with the role title baseline on wider screens.
+   - `shrink-0` stops flexbox from shrinking the pill width when the left column has a long paragraph; `whitespace-nowrap` keeps the date on one line.
+   - `self-start sm:self-auto` keeps the pill sized to its content when stacked vertically (`flex-col`), instead of stretching full-width across the card.
+5. **Key takeaways:** Whenever placing a badge or button next to long text inside a flex row, pair `shrink-0` and `whitespace-nowrap` with `self-start` for clean mobile stacking.
+
+---
+
+### 2.8 Layered Ping Status Dot & Safe Text Wrapping (`ContactSection.js`)
+1. **Concept:** Layering an `animate-ping` ring over a static status dot (`relative` + `absolute`), and wrapping long email links cleanly on narrow screens (`max-w-full break-all sm:break-normal`).
+2. **Purpose:** Keeps the live availability dot visible at all times while pulsing, and prevents long email pill buttons from overflowing 360px phone screens.
+3. **Implementation:** `frontend/src/components/sections/ContactSection.js`.
+   ```javascript
+   <span className="relative flex h-2.5 w-2.5 shrink-0">
+     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75" />
+     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary" />
+   </span>
+   ```
+4. **Line-by-line explanation:**
+   - The outer `relative flex h-2.5 w-2.5` reserves a `10px × 10px` box; the `absolute` inner span expands and fades (`animate-ping`), while the second `relative` span stays solid in the center.
+   - On the email pill, `max-w-full break-all sm:break-normal` lets long email text wrap if a mobile screen is narrower than the pill, while keeping it single-line at `>= 640px`.
+5. **Key takeaways:** Pair an `absolute animate-ping` layer with a solid `relative` core dot for smooth live status indicators.
+
+---
+
+### 2.9 Spring Physics & Global Pause-Motion CSS Overrides (`globals.css`)
+1. **Concept:** Combining CSS custom easing (`cubic-bezier`), keyframe animations (`@keyframes stickerPop`), and an HTML attribute selector (`html[data-motion-paused="true"]`).
+2. **Purpose:** Gives cards and tech pills a lively neo-sticker bounce on hover/click while letting one `data-motion-paused="true"` attribute freeze all ambient motion instantly.
+3. **Implementation:** `frontend/src/styles/tokens.css` and `frontend/src/app/globals.css`.
+   ```css
+   .spring-card {
+     transition: transform 280ms var(--ease-spring), box-shadow 280ms var(--ease-spring);
+   }
+   .spring-card:hover {
+     transform: translateY(-4px);
+   }
+   html[data-motion-paused="true"] .animate-bubble-float {
+     animation: none !important;
+   }
+   ```
+4. **Line-by-line explanation:**
+   - `--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1)` overshoots slightly past the target (`1.56`) before settling, creating a playful tactile bounce.
+   - `html[data-motion-paused="true"]` targets the `<html>` element set by `MotionContext.js`, disabling animations across the entire page with zero extra JavaScript loops.
+5. **Key takeaways:** Driving global animation toggles through a `data-*` attribute on `<html>` keeps CSS rules clean and centralized.
+
+---
+
 ## 3. Custom Hooks Documentation
 
 ### 3.1 `useRevealOnScroll`
@@ -515,6 +634,95 @@ This file is a continuously updated learning reference for everything **actually
     );
   }
   ```
+
+---
+
+### 3.2 `useMouseParallax`
+- **Custom hook name:** `useMouseParallax`
+- **File location:** `frontend/src/hooks/useMouseParallax.js`
+- **Purpose of the hook:** Converts cursor movement across the screen into small `(x, y)` pixel offsets scaled by a `depth` multiplier.
+- **Why a custom hook was needed:** Multiple layers (background bubble orbs and Hero portrait stickers) need independent pointer-driven drift without repeating `pointermove` listeners and `requestAnimationFrame` throttling.
+- **What problem it solves:** Smoothly throttles high-frequency mouse events with `requestAnimationFrame`, ignores touch-only devices (`(pointer: fine)`), and resets cleanly to `(0, 0)` when `isMotionPaused` is active.
+- **Parameters and return values:**
+  - **Parameters:** `depth` (number, defaults to `16` — positive values move with the cursor; negative values move opposite for foreground/background depth).
+  - **Returns:** `{ x, y }` pixel offset object.
+- **Implementation & Line-by-line explanation:**
+  ```javascript
+  // frontend/src/hooks/useMouseParallax.js
+  "use client";
+
+  import { useEffect, useState } from "react";
+  import { useMotion } from "@/context/MotionContext";
+
+  function useMouseParallax(depth = 16) {
+    const { isMotionPaused } = useMotion();
+    const [offset, setOffset] = useState({ x: 0, y: 0 });
+
+    useEffect(() => {
+      const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+      if (isMotionPaused || !hasFinePointer) {
+        const resetId = requestAnimationFrame(() => {
+          setOffset({ x: 0, y: 0 });
+        });
+        return () => cancelAnimationFrame(resetId);
+      }
+
+      let frameId = null;
+
+      const handlePointerMove = (event) => {
+        const normalizedX = event.clientX / window.innerWidth - 0.5;
+        const normalizedY = event.clientY / window.innerHeight - 0.5;
+
+        if (frameId) {
+          cancelAnimationFrame(frameId);
+        }
+
+        frameId = requestAnimationFrame(() => {
+          setOffset({
+            x: Math.round(normalizedX * depth * 10) / 10,
+            y: Math.round(normalizedY * depth * 10) / 10,
+          });
+        });
+      };
+
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
+      return () => {
+        if (frameId) {
+          cancelAnimationFrame(frameId);
+        }
+        window.removeEventListener("pointermove", handlePointerMove);
+      };
+    }, [depth, isMotionPaused]);
+
+    return offset;
+  }
+
+  export default useMouseParallax;
+  ```
+  1. `event.clientX / window.innerWidth - 0.5` maps the cursor from `0..width` into `-0.5..+0.5` so the center of the screen is `(0, 0)`.
+  2. `requestAnimationFrame` ensures we only update React state at most once per display frame (~60fps).
+  3. `{ passive: true }` tells the browser this listener never blocks scrolling.
+  4. The cleanup function removes the event listener and cancels any pending animation frame.
+- **Where and how it is used in the project:** Used by `ParallaxLayer.js` in `app/layout.js` (ambient bubble orbs) and `HeroSection.js` (floating stickers).
+
+---
+
+### 3.3 `useScrollProgress`
+- **Custom hook name:** `useScrollProgress`
+- **File location:** `frontend/src/hooks/useScrollProgress.js`
+- **Purpose of the hook:** Calculates overall page scroll percentage (`0` to `100`) and detects which portfolio section is currently active in the viewport.
+- **Why a custom hook was needed:** Keeps `Header.js` focused on rendering links and the progress bar while isolating `window.scrollY` math and `getBoundingClientRect()` checks in one reusable hook.
+- **What problem it solves:** Dynamically updates the top reading progress bar and highlights the current navbar item as the user scrolls.
+- **Parameters and return values:**
+  - **Parameters:** `sectionIds` (array of element IDs, e.g. `["vision", "selected-works", "resume", "contact"]`).
+  - **Returns:** `{ progress, activeSectionId }`.
+- **Implementation & Line-by-line explanation:**
+  - Computes `scrollableHeight = documentElement.scrollHeight - window.innerHeight` and divides `window.scrollY` by it to get `0–100%`.
+  - Loops through `ids`, finds whichever section has `rect.top <= 160` with the largest `rect.top` (`closestTop` — so it works regardless of array order), and highlights the final section when scrolled to the bottom of the page.
+  - Cleans up both `scroll` and `resize` listeners on unmount.
+- **Where and how it is used in the project:** Used in `frontend/src/components/layout/Header.js` to drive the 3px bubblegum-pink scroll bar and active nav pill dot.
 
 ---
 

@@ -1,6 +1,8 @@
 import HeroSection from "@/components/sections/HeroSection";
 import PhilosophySection from "@/components/sections/PhilosophySection";
 import SelectedWorksSection from "@/components/sections/SelectedWorksSection";
+import ResumeSection from "@/components/sections/ResumeSection";
+import ContactSection from "@/components/sections/ContactSection";
 
 /**
  * Home page of the portfolio.
@@ -12,6 +14,8 @@ export default function HomePage() {
       <HeroSection />
       <PhilosophySection />
       <SelectedWorksSection />
+      <ResumeSection />
+      <ContactSection />
     </div>
   );
 }

@@ -147,6 +147,21 @@
   }
 }
 
+@keyframes stickerPop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  70% {
+    transform: scale(0.96) rotate(3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
 .animate-bubble-float {
   animation: bubbleFloat 5s ease-in-out infinite;
 }
@@ -155,13 +170,53 @@
   animation: bubblePulse 4s ease-in-out infinite;
 }
 
+.animate-sticker-pop {
+  animation: stickerPop 0.38s var(--ease-spring);
+}
+
+/* Tactile Spring Hover Helpers */
+.spring-card {
+  transition: transform 280ms var(--ease-spring),
+    box-shadow 280ms var(--ease-spring),
+    border-color 200ms ease;
+}
+
+.spring-card:hover {
+  transform: translateY(-4px);
+}
+
+.tag-pop {
+  transition: transform 220ms var(--ease-spring),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.tag-pop:hover {
+  transform: translateY(-2px) rotate(-1.5deg);
+}
+
+/* Global Pause Motion Control (inspired by nepobabymag.com) */
+html[data-motion-paused="true"] .animate-bubble-float,
+html[data-motion-paused="true"] .animate-bubble-pulse,
+html[data-motion-paused="true"] .animate-ping,
+html[data-motion-paused="true"] .animate-pulse,
+html[data-motion-paused="true"] .animate-sticker-pop {
+  animation: none !important;
+}
+
+html[data-motion-paused="true"] .spring-card:hover,
+html[data-motion-paused="true"] .tag-pop:hover {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .animate-bubble-float,
-  .animate-bubble-pulse {
+  .animate-bubble-pulse,
+  .animate-sticker-pop {
     animation: none;
   }
 }

@@ -39,7 +39,7 @@ function ProjectCard({ project }) {
   const styles = TONE_STYLES[tone] || TONE_STYLES.pink;
 
   return (
-    <article className="group bg-white p-6 sm:p-7 rounded-3xl border-2 border-outline-variant hover:border-bubblegum-pink pop-card-shadow transition-all duration-300 flex flex-col justify-between min-h-[340px] h-full relative overflow-hidden">
+    <article className="group bg-white p-6 sm:p-7 rounded-3xl border-2 border-outline-variant hover:border-bubblegum-pink pop-card-shadow spring-card flex flex-col justify-between min-h-[340px] h-full relative overflow-hidden">
       {/* Decorative Corner Bubble */}
       <div
         aria-hidden="true"
@@ -79,7 +79,7 @@ function ProjectCard({ project }) {
         {tags.map((tag) => (
           <span
             key={tag}
-            className="font-label-sm text-xs font-semibold text-bubble-dark bg-marshmallow px-3 py-1 rounded-full border border-outline-variant"
+            className="font-label-sm text-xs font-semibold text-bubble-dark bg-marshmallow px-3 py-1 rounded-full border border-outline-variant hover:border-bubblegum-pink tag-pop"
           >
             {tag}
           </span>
