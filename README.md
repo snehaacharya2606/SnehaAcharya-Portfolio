@@ -1,98 +1,174 @@
-# Sneha Acharya — Developer Portfolio
+# Sneha Acharya — Portfolio Backend (NestJS in JavaScript)
 
-A responsive, learning-focused full-stack portfolio website built **screen by screen** from Google Stitch design references (`Soothing Bubblegum` theme), using **React + Next.js (JavaScript)** for the frontend and **NestJS (JavaScript)** for upcoming backend features.
+Modular **NestJS** backend built purely in **JavaScript** (compiled via Babel) to represent and serve all portfolio data consumed by the Next.js frontend.
 
 ---
 
-## Project Structure
+## Project Structure (`backend` branch)
 
 ```text
 SnehaAcharya-Portfolio/
-├── frontend/                   # Next.js (App Router, JavaScript, Tailwind CSS)
-│   ├── public/
-│   │   └── images/             # Local image assets (sneha-portrait.jpg)
-│   └── src/
-│       ├── app/                # App Router pages, root layout, globals.css, icon.svg
-│       ├── components/
-│       │   ├── layout/         # Header.js, Footer.js
-│       │   ├── sections/       # HeroSection.js, PhilosophySection.js, SelectedWorksSection.js, ResumeSection.js, ContactSection.js
-│       │   ├── ui/             # Reusable UI primitives (BubbleButton, StickerBadge, ProjectCard, Icon, RevealBox, ParallaxLayer, InteractiveSticker, MotionToggle)
-│       ├── context/            # React Context providers (MotionContext.js)
-│       ├── data/               # Centralized portfolio copy & navigation data
-│       ├── hooks/              # Custom React hooks (useRevealOnScroll.js, useMouseParallax.js, useScrollProgress.js)
-│       └── styles/             # Centralized CSS variables (tokens.css)
-├── backend/                    # NestJS (JavaScript) — will be added when Contact Form API is built
+├── .gitignore
 ├── README.md
-├── DESIGN.md
 ├── LEARNING.md
-└── .gitignore
+└── backend/
+    ├── package.json
+    ├── babel.config.json
+    ├── openapi.json                         # Static OpenAPI 3.0 Swagger specification
+    ├── .env.example
+    └── src/
+        ├── main.js                              # App bootstrap, /api prefix, CORS, global filter/interceptor, Swagger
+        ├── app.module.js                        # Root module + GET /api/health
+        ├── config/
+        │   ├── app.config.js                    # Centralized port, CORS origin, and API prefix config
+        │   └── swagger.config.js                # Interactive Swagger UI setup at /api/docs
+        ├── common/
+        │   ├── filters/
+        │   │   └── http-exception.filter.js     # Consistent JSON error formatting
+        │   └── interceptors/
+        │       └── response.interceptor.js      # Wraps responses in { success, data, timestamp }
+        └── modules/
+            ├── portfolio/                       # Shared portfolio store & aggregated endpoints
+            │   ├── data/portfolio.data.js
+            │   ├── portfolio.module.js
+            │   ├── portfolio.controller.js
+            │   └── portfolio.service.js
+            ├── profile/                         # Hero, philosophy & contact endpoints
+            │   ├── profile.module.js
+            │   ├── profile.controller.js
+            │   └── profile.service.js
+            ├── projects/                        # Selected works, tag filtering & tools endpoints
+            │   ├── projects.module.js
+            │   ├── projects.controller.js
+            │   └── projects.service.js
+            └── experience/                      # Experience timeline & skill pillars endpoints
+                ├── experience.module.js
+                ├── experience.controller.js
+                └── experience.service.js
 ```
 
 ---
 
 ## Technologies Used
 
-- **Frontend:** React 19, Next.js 16 (App Router, pure JavaScript), Tailwind CSS v4 + CSS Variables
-- **Fonts:** `Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` via `next/font/google`
-- **Backend (Upcoming):** NestJS (JavaScript) for contact form handling & API endpoints
+- **Framework:** NestJS 11 (`@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`)
+- **Language:** Pure JavaScript (ES Modules + Decorators compiled via `@babel/core`, `@babel/node`, `@babel/plugin-proposal-decorators`, `@babel/plugin-transform-class-properties`)
+- **API Docs:** `@nestjs/swagger` + `swagger-ui-express` + static `backend/openapi.json` (OpenAPI 3.0.3)
+- **Dev Tooling:** `nodemon`
+- **Runtime:** Node.js v20+ (`v24.21.0`)
 
 ---
 
 ## Prerequisites
 
-- **Node.js:** v20+ (verified with `v24.21.0`)
-- **npm:** v10+ (verified with `11.19.0`)
+- **Node.js:** v20+
+- **npm:** v10+
 
 ---
 
 ## Installation & Setup
 
-1. Clone or open the project root (`c:\Sneha-Portfolio`).
-2. Install frontend dependencies:
+1. Ensure you are on the `backend` branch and enter the `backend/` folder:
    ```bash
-   cd frontend
+   cd backend
    npm install
    ```
-
----
-
-## How to Run the Frontend
-
-From the `frontend/` directory:
-
-```bash
-npm run dev
-```
-
-Then open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Available Frontend Scripts
-
-Run inside `frontend/`:
-
-| Script | Purpose |
-| :--- | :--- |
-| `npm run dev` | Starts the Next.js development server with hot reload |
-| `npm run build` | Builds the optimized production bundle |
-| `npm run start` | Runs the production server after `npm run build` |
-| `npm run lint` | Runs ESLint (`eslint-config-next`) to catch code and React issues |
+2. *(Optional)* Copy `.env.example` to `.env` inside `backend/` if you want custom values:
+   ```bash
+   cp .env.example .env
+   ```
 
 ---
 
 ## Environment Variables
 
-No environment variables are required yet for the frontend-only Hero & Layout milestone. When the NestJS backend and contact API are introduced, `.env.example` and environment setup instructions will be added here.
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `PORT` | `3001` | Port the NestJS HTTP server listens on |
+| `API_PREFIX` | `api` | Global route prefix applied to all controllers (`/api/...`) |
+| `FRONTEND_ORIGIN` | `http://localhost:3000` | Allowed Next.js origin for CORS requests |
 
 ---
 
-## Current Progress
+## How to Run the Backend
 
-- [x] Project foundation & centralized Design System (`tokens.css` + Tailwind `@theme`)
-- [x] Responsive `Header`, `HeroSection`, and `Footer`
-- [x] Section 01: Philosophy & Mindset (`#vision`)
-- [x] Section 02: Selected Projects & Impact (`#selected-works`)
-- [x] Section 03: Experience Timeline & Skills (`#resume`)
-- [x] Section 04: Contact (`#contact`)
-- [ ] Backend (NestJS): Interactive Contact Form API (optional next step)
+From inside the `backend/` directory:
+
+- **Development (with auto-reload via `nodemon` + `babel-node`):**
+  ```bash
+  npm run dev
+  ```
+- **Production Build & Start:**
+  ```bash
+  npm run build
+  npm start
+  ```
+
+---
+
+## Available Scripts
+
+Run inside `backend/`:
+
+| Script | Command | Purpose |
+| :--- | :--- | :--- |
+| `npm run dev` | `nodemon --watch src --exec npx babel-node src/main.js` | Starts the NestJS dev server with Babel compilation and auto-reload |
+| `npm run build` | `babel src -d dist` | Compiles `backend/src/` into plain Node.js files in `backend/dist/` |
+| `npm start` | `node dist/main.js` | Runs the compiled production build |
+
+---
+
+## Available API Endpoints
+
+All successful responses are wrapped by `ResponseInterceptor`:
+```json
+{
+  "success": true,
+  "data": { ... },
+  "timestamp": "2026-12-07T17:40:00.000Z"
+}
+```
+
+Any thrown error is formatted consistently by `HttpExceptionFilter`:
+```json
+{
+  "success": false,
+  "statusCode": 404,
+  "message": "Project with id \"unknown\" was not found",
+  "path": "/api/projects/unknown",
+  "timestamp": "2026-12-07T17:40:00.000Z"
+}
+```
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service health check |
+| `GET` | `/api/portfolio` | Full portfolio payload (navigation, hero, philosophy, projects, experience, contact) |
+| `GET` | `/api/portfolio/navigation` | Header and footer navigation links |
+| `GET` | `/api/profile/hero` | Hero badges, headline, bio, stat text, and portrait metadata |
+| `GET` | `/api/profile/philosophy` | Philosophy section quote and engineering pillars |
+| `GET` | `/api/profile/contact` | Direct email, phone, and social links |
+| `GET` | `/api/projects` | Selected projects list (`?tag=React` filters by tech stack tag) |
+| `GET` | `/api/projects/tools` | Reporting (`Azure DevOps`) and Deployment (`Jenkins`, `Docker`) tools |
+| `GET` | `/api/projects/:id` | Single project details by ID (returns `404` JSON error if missing) |
+| `GET` | `/api/experience` | Role timeline and skill pillars |
+| `GET` | `/api/experience/skills` | Skill pillars breakdown only |
+
+---
+
+## Swagger / OpenAPI Documentation
+
+- **Interactive Swagger UI:** [http://localhost:3001/api/docs](http://localhost:3001/api/docs) *(live browser testing when backend is running)*
+- **Live OpenAPI JSON:** [http://localhost:3001/api/docs-json](http://localhost:3001/api/docs-json)
+- **Static OpenAPI 3.0 Spec File:** [backend/openapi.json](file:///c:/SnehaAcharya-Portfolio/backend/openapi.json)
+
+### What `openapi.json` Is Used For
+- **Postman / API Client Import:** Import `backend/openapi.json` into Postman, Insomnia, or Bruno to auto-generate all 11 `GET` requests.
+- **Offline Preview:** Open in any OpenAPI / Swagger viewer without running the server.
+- **Frontend–Backend Contract & QA Testing:** Documents exact query/path parameters (`?tag=`, `:id`) and response/error envelopes so frontend code and automated API tests stay aligned.
+
+---
+
+## Frontend Integration Notes
+
+- CORS is enabled in `backend/src/main.js` for `FRONTEND_ORIGIN` (`http://localhost:3000` by default), allowing the Next.js frontend to fetch `/api/portfolio`, `/api/projects`, `/api/experience`, and `/api/profile/*` directly.
