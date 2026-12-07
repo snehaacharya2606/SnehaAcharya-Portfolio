@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { NAV_LINKS } from "@/data/portfolioData";
+import useNavigationData from "@/hooks/useNavigationData";
 import Icon from "@/components/ui/Icon";
 import useScrollProgress from "@/hooks/useScrollProgress";
 
@@ -15,6 +15,7 @@ const SECTION_IDS = ["vision", "selected-works", "resume", "contact"];
 function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { progress, activeSectionId } = useScrollProgress(SECTION_IDS);
+  const { brandName, cta, links } = useNavigationData();
 
   const handleCloseMenu = () => {
     setIsMobileMenuOpen(false);
@@ -30,7 +31,7 @@ function Header() {
           onClick={handleCloseMenu}
         >
           <span className="font-display font-extrabold text-lg sm:text-[22px] tracking-tight text-on-surface group-hover:text-primary transition-colors">
-            Sneha Tekbahadur Acharya
+            {brandName}
           </span>
         </Link>
 
@@ -40,7 +41,7 @@ function Header() {
             aria-label="Primary Navigation"
             className="hidden lg:flex items-center gap-4"
           >
-            {NAV_LINKS.map((link) => {
+            {links.map((link) => {
               const targetId = link.href.replace("#", "");
               const isActive = activeSectionId === targetId;
 
@@ -67,10 +68,10 @@ function Header() {
           </nav>
 
           <Link
-            href="#contact"
+            href={cta.href}
             className="px-3.5 sm:px-4 py-2 rounded-full bg-bubblegum-pink text-white font-label-md text-xs font-bold flex items-center gap-1.5 pop-shadow-sm hover:translate-x-[-2px] hover:translate-y-[-2px] active:translate-x-[1px] active:translate-y-[1px] transition-all shrink-0"
           >
-            <span>Let&apos;s Talk!</span>
+            <span>{cta.label}</span>
           </Link>
 
           {/* Mobile / Tablet Menu Toggle */}
@@ -94,7 +95,7 @@ function Header() {
           aria-label="Mobile Navigation"
           className="lg:hidden bg-marshmallow/95 backdrop-blur-xl border-t border-outline-variant px-margin-mobile md:px-margin py-4 flex flex-col gap-2"
         >
-          {NAV_LINKS.map((link) => {
+          {links.map((link) => {
             const targetId = link.href.replace("#", "");
             const isActive = activeSectionId === targetId;
 

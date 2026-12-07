@@ -1,4 +1,3 @@
-import { SELECTED_WORKS_DATA } from "@/data/portfolioData";
 import StickerBadge from "@/components/ui/StickerBadge";
 import ProjectCard from "@/components/ui/ProjectCard";
 import RevealBox from "@/components/ui/RevealBox";
@@ -8,9 +7,9 @@ import RevealBox from "@/components/ui/RevealBox";
  * Displays a responsive 2x2 grid of featured QA & full-stack engineering cards
  * followed by a compact strip for reporting and deployment tools.
  */
-function SelectedWorksSection() {
-  const { badge, title, periodBadge, projects, otherTools } =
-    SELECTED_WORKS_DATA;
+function SelectedWorksSection({ data }) {
+  if (!data) return null;
+  const { badge, title, periodBadge, projects, otherTools } = data;
 
   return (
     <section

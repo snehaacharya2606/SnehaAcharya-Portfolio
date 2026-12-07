@@ -48,7 +48,7 @@ This file is a continuously updated learning reference for everything **actually
      );
    }
    ```
-7. **Project connection:** `app/layout.js` wraps `app/page.js`, which currently renders `HeroSection`.
+7. **Project connection:** `app/layout.js` wraps `app/page.js`, which renders `<PortfolioSections />` (which displays `HeroSection`, `PhilosophySection`, `SelectedWorksSection`, `ResumeSection`, and `ContactSection`).
 8. **Alternatives:** Rendering `<Header />` and `<Footer />` manually inside each page file (harder to maintain).
 9. **Key takeaways:** Put UI that belongs on *every* page in `layout.js`; put page-specific content in `page.js`.
 
@@ -59,8 +59,8 @@ This file is a continuously updated learning reference for everything **actually
 2. **Purpose:** Keep pages fast by running static UI on the server while opting into browser JavaScript only when interactivity or browser APIs are needed.
 3. **Problem:** Browser features like `useState`, `onClick`, and `IntersectionObserver` do not exist on the server. Calling them in a Server Component throws an error.
 4. **Implementation:**
-   - Server Components (no directive): `HeroSection.js`, `Footer.js`, `StickerBadge.js`, `BubbleButton.js`, `Icon.js`, `page.js`.
-   - Client Components (`"use client"` at line 1): `Header.js` (uses `useState` + `onClick` for mobile menu), `RevealBox.js`, and `useRevealOnScroll.js` (uses `useEffect`, `useRef`, and `window`).
+   - Server / pure presentational Components (no `"use client"`): `page.js`, `HeroSection.js`, `PhilosophySection.js`, `SelectedWorksSection.js`, `ResumeSection.js`, `ContactSection.js`, `StickerBadge.js`, `BubbleButton.js`, `Icon.js`.
+   - Client Components (`"use client"` at line 1): `PortfolioSections.js` (calls `usePortfolioData` to fetch live API sections), `Header.js` & `Footer.js` (call `useNavigationData` + `useState`/`useScrollProgress`), `MotionContext.js`, `MotionToggle.js`, `ParallaxLayer.js`, `InteractiveSticker.js`, `RevealBox.js`, and all custom hooks (`useRevealOnScroll.js`, `usePortfolioData.js`, `useNavigationData.js`).
 5. **Line-by-line explanation:** Adding `"use client"` at the very top of a file tells Next.js to ship JavaScript for that component to the browser so hooks and click events work.
 6. **Code example:**
    ```javascript
@@ -140,18 +140,18 @@ This file is a continuously updated learning reference for everything **actually
 
 ### 1.5 Rendering Lists with `.map()` and `key`
 1. **Concept:** Transforming arrays of data into JSX elements using `.map()`.
-2. **Purpose:** Renders navigation links cleanly from `NAV_LINKS` and `FOOTER_LINKS` instead of hardcoding duplicate `<Link>` tags.
-3. **Problem:** Repeating four nearly identical `<Link>` blocks makes adding or renaming a menu item tedious.
-4. **Implementation:** `frontend/src/data/portfolioData.js`, `Header.js`, and `Footer.js`.
+2. **Purpose:** Renders navigation links cleanly from `links` and `footerLinks` instead of hardcoding duplicate `<Link>` tags.
+3. **Problem:** Repeating several nearly identical `<Link>` blocks makes adding or renaming a menu item tedious.
+4. **Implementation:** `frontend/src/hooks/useNavigationData.js`, `Header.js`, and `Footer.js`.
    ```javascript
-   {NAV_LINKS.map((link) => (
+   {links.map((link) => (
      <Link key={link.href} href={link.href} className="...">
-       <span>{link.emoji} {link.label}</span>
+       <span>{link.label}</span>
      </Link>
    ))}
    ```
 5. **Line-by-line explanation:**
-   - `.map()` loops over every item in `NAV_LINKS` and returns a `<Link>` element for each one.
+   - `.map()` loops over every item in `links` (returned from `GET /api/portfolio/navigation`) and returns a `<Link>` element for each one.
    - `key={link.href}` gives React a unique, stable identifier for each item in the list.
 6. **Code example:**
    ```javascript
@@ -168,11 +168,10 @@ This file is a continuously updated learning reference for everything **actually
 1. **Concept:** Built-in font optimization (`next/font/google`) and image optimization (`next/image`).
 2. **Purpose:** Loads `Bricolage Grotesque`, `Plus Jakarta Sans`, and `JetBrains Mono` without layout shift, and serves `sneha-portrait.jpg` sized properly for each screen.
 3. **Problem:** Standard `<link>` font tags and plain `<img>` tags can cause text flashing (FOUT), slower loads, and layout jumps.
-4. **Implementation:** `frontend/src/app/layout.js`, `frontend/src/data/portfolioData.js`, and `frontend/src/components/sections/HeroSection.js`.
+4. **Implementation:** `frontend/src/app/layout.js`, `backend/src/modules/portfolio/data/portfolio.data.js`, and `frontend/src/components/sections/HeroSection.js`.
    ```javascript
-   // Static image import gives Next.js a content-hashed URL so replacing the image
-   // file automatically busts browser and Next.js caches.
-   import snehaPortrait from "../../public/images/sneha-portrait.jpg";
+   const portraitSrc =
+     portrait.imageUrl || portrait.src || "/images/sneha-portrait.jpg";
    ```
    ```javascript
    const bricolage = Bricolage_Grotesque({
@@ -183,7 +182,7 @@ This file is a continuously updated learning reference for everything **actually
    ```
    ```javascript
    <Image
-     src={portrait.src}
+     src={portraitSrc}
      alt={portrait.alt}
      fill
      priority
@@ -192,7 +191,7 @@ This file is a continuously updated learning reference for everything **actually
    />
    ```
 5. **Line-by-line explanation:**
-   - `import snehaPortrait from "../../public/images/sneha-portrait.jpg"` lets Next.js bundle the image with a content hash (`/_next/static/media/...`). Unlike a plain string path like `"/images/sneha-portrait.jpg"`, overwriting the `.jpg` file updates the hash automatically instead of serving a stale cached image.
+   - The backend `GET /api/profile/hero` response sends `portrait.imageUrl: "/images/sneha-portrait.jpg"`, which resolves from `frontend/public/images/sneha-portrait.jpg`. `HeroSection.js` accepts either `portrait.imageUrl` (from JSON API responses) or `portrait.src` (for any static image object).
    - `variable: "--font-bricolage"` attaches a CSS variable onto `<html>` that Tailwind reads in `globals.css`.
    - `fill` tells `<Image>` to fill its parent `aspect-[3/4] relative` box.
    - `priority` tells Next.js to preload the Hero portrait immediately because it appears above the fold.
@@ -217,10 +216,10 @@ This file is a continuously updated learning reference for everything **actually
    </section>
    ```
 5. **Line-by-line explanation:**
-   - `id="vision"` creates a scroll target so clicking `🧠 Philosophy` in the navbar jumps directly to this section.
+   - `id="vision"` creates a scroll target so clicking `Philosophy` in the navbar jumps directly to this section.
    - `<h2>` follows the single `<h1>` in `HeroSection.js`, and each pillar card uses `<h3>` under that `<h2>`.
    - `<blockquote>` semantically marks the featured philosophy statement as a quotation.
-6. **Project connection:** Connects `NAV_LINKS` (`href: "#vision"`) in `portfolioData.js` and `Header.js` directly to `PhilosophySection.js`.
+6. **Project connection:** Connects `navigation.links` (`href: "#vision"`) from `GET /api/portfolio/navigation` in `Header.js` directly to `PhilosophySection.js`.
 7. **Alternatives:** Using `<div>` and `<p>` for everything (looks identical visually, but loses accessibility and keyboard/screen-reader structure).
 8. **Key takeaways:** Match visual font size with Tailwind classes (`text-2xl`, `text-xl`), and choose HTML tag levels (`h1` → `h2` → `h3`) for document structure.
 
@@ -250,10 +249,10 @@ This file is a continuously updated learning reference for everything **actually
    }
    ```
 5. **Line-by-line explanation:**
-   - `SelectedWorksSection` loops through `SELECTED_WORKS_DATA.projects` and renders `<ProjectCard project={project} />` for each entry.
+   - `SelectedWorksSection` loops through `projects` (passed via `data` from `GET /api/projects`) and renders `<ProjectCard project={project} />` for each entry.
    - `renderHighlightedText` splits the plain description string around `highlight` (like `"$25/month"`) and returns a React Fragment (`<>...</>`) with a styled `<strong>` element in the middle.
    - Inside `ProjectCard`, `tags.map(...)` renders a nested list of tech-stack pills for each card.
-6. **Project connection:** `SELECTED_WORKS_DATA` in `portfolioData.js` feeds `SelectedWorksSection.js`, which passes each project object to `ProjectCard.js`.
+6. **Project connection:** `GET /api/projects` feeds `PortfolioSections.js` → `SelectedWorksSection.js`, which passes each project object to `ProjectCard.js`.
 7. **Alternatives:** Hardcoding 4 separate `<article>` blocks or storing raw HTML strings in data (harder to maintain and less safe).
 8. **Key takeaways:** Keep data files as plain strings/arrays and let small helper functions format highlights cleanly in JSX.
 
@@ -266,14 +265,10 @@ This file is a continuously updated learning reference for everything **actually
 4. **Implementation:** `frontend/src/app/page.js`, `frontend/src/components/sections/HeroSection.js`, `frontend/src/components/layout/Header.js`, and `frontend/src/hooks/useRevealOnScroll.js`.
    ```javascript
    // frontend/src/app/page.js — No `import React` needed for JSX
-   import HeroSection from "@/components/sections/HeroSection";
+   import PortfolioSections from "@/components/sections/PortfolioSections";
 
    export default function HomePage() {
-     return (
-       <div className="flex flex-col w-full">
-         <HeroSection />
-       </div>
-     );
+     return <PortfolioSections />;
    }
    ```
    ```javascript
@@ -353,6 +348,47 @@ This file is a continuously updated learning reference for everything **actually
 6. **Project connection:** `MotionProvider` wraps `app/layout.js`; `MotionToggle.js`, `useMouseParallax.js`, and `InteractiveSticker.js` consume `useMotion()`.
 7. **Alternatives:** Passing `isMotionPaused` through props (messy across nested Server/Client boundaries).
 8. **Key takeaways:** Use React Context when many distant components need the same global setting (such as theme or motion preferences).
+
+---
+
+### 1.12 API Service Layer & Frontend–Backend Sync (`portfolioService.js` & `PortfolioSections.js`)
+1. **Concept:** Separating HTTP `fetch()` logic into `src/services/` with one focused function per backend resource, then fetching sections in parallel via custom hooks and passing fetched data down as props.
+2. **Purpose:** Keeps UI components (`Header`, `Footer`, `HeroSection`, `SelectedWorksSection`, etc.) clean and decoupled from URLs, envelopes, and loading/error logic—each component renders whatever `data` arrives from its corresponding NestJS endpoint.
+3. **Problem:** Fetching a monolithic endpoint or putting `fetch("http://localhost:3001/api/...")` directly inside every component duplicates envelope unwrapping and couples UI markup to HTTP details.
+4. **Implementation:** `frontend/src/services/portfolioService.js`, `frontend/src/components/sections/PortfolioSections.js`, `frontend/src/components/layout/Header.js`, and `frontend/src/components/layout/Footer.js`.
+   ```javascript
+   // frontend/src/services/portfolioService.js
+   const API_BASE_URL =
+     process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
+
+   async function requestJson(endpoint) {
+     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+       cache: "no-store",
+     });
+     const payload = await response.json();
+
+     if (!response.ok || !payload.success) {
+       throw new Error(payload.message || "Failed to fetch portfolio data");
+     }
+
+     return payload.data; // Unwraps ResponseInterceptor's { success, data, timestamp }
+   }
+
+   export const fetchNavigation = () => requestJson("/portfolio/navigation");
+   export const fetchHero = () => requestJson("/profile/hero");
+   export const fetchPhilosophy = () => requestJson("/profile/philosophy");
+   export const fetchProjects = (tag) =>
+     requestJson(`/projects${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`);
+   export const fetchExperience = () => requestJson("/experience");
+   export const fetchContact = () => requestJson("/profile/contact");
+   ```
+5. **Line-by-line explanation:**
+   - `NEXT_PUBLIC_API_URL` lets browser client code read the backend base URL from `.env` (in Next.js, browser-accessible env variables must start with `NEXT_PUBLIC_`).
+   - `requestJson` checks `response.ok` and `payload.success`, then unwraps `payload.data` so callers receive the clean section object directly.
+   - `PortfolioSections.js` uses `usePortfolioData()` to render an animated skeleton while loading, a retry error card if the backend is unreachable, or the five section components (`HeroSection`, `PhilosophySection`, `SelectedWorksSection`, `ResumeSection`, `ContactSection`) with live API `data` props.
+   - `Header.js` and `Footer.js` call `useNavigationData()` (`GET /api/portfolio/navigation`) for `brandName`, `cta`, `links`, and `footerLinks`.
+6. **Project connection:** Connects Next.js (`localhost:3000`) to 6 individual NestJS endpoints (`/api/portfolio/navigation`, `/api/profile/hero`, `/api/profile/philosophy`, `/api/projects`, `/api/experience`, `/api/profile/contact`).
+7. **Key takeaways:** Centralize `fetch` calls in `src/services/`, unwrap API envelopes in one place, load independent endpoints in parallel with `Promise.all`, and show clear loading/retry states instead of silent fallbacks.
 
 ---
 
@@ -726,16 +762,223 @@ This file is a continuously updated learning reference for everything **actually
 
 ---
 
-## 4. Backend Concepts (NestJS)
+### 3.4 `usePortfolioData`
+- **Custom hook name:** `usePortfolioData`
+- **File location:** `frontend/src/hooks/usePortfolioData.js`
+- **Purpose of the hook:** Fetches all five main page sections in parallel (`fetchHero`, `fetchPhilosophy`, `fetchProjects`, `fetchExperience`, `fetchContact`) from the NestJS backend and manages `isLoading`, `error`, and manual `reload`.
+- **Why a custom hook was needed:** Keeps `Promise.all(...)` orchestration, `isLoading`/`error` state, async unmount cleanup (`isMounted`), and retry logic (`reload`) out of `PortfolioSections.js`.
+- **What problem it solves:** Fetches every portfolio section independently from live backend routes without relying on `portfolioData.js`, avoids Next.js 16 `cacheComponents` uncached-SSR errors by fetching client-side, and avoids React 19 `set-state-in-effect` warnings by only updating state inside async callbacks and `reload`.
+- **Parameters and return values:**
+  - **Parameters:** None.
+  - **Returns:** `{ portfolio, isLoading, error, reload }`.
+- **Implementation & Line-by-line explanation:**
+  ```javascript
+  // frontend/src/hooks/usePortfolioData.js (simplified)
+  function usePortfolioData() {
+    const [portfolio, setPortfolio] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [reloadCount, setReloadCount] = useState(0);
 
-*No backend modules have been implemented yet. Per our step-by-step plan, NestJS (`backend/`) and its concepts (Modules, Controllers, Services, Validation, CORS, API integration) will be introduced and documented here when we build the interactive Contact Form feature.*
+    const reload = useCallback(() => {
+      setIsLoading(true);
+      setError("");
+      setReloadCount((count) => count + 1);
+    }, []);
+
+    useEffect(() => {
+      let isMounted = true;
+
+      Promise.all([
+        fetchHero(),
+        fetchPhilosophy(),
+        fetchProjects(),
+        fetchExperience(),
+        fetchContact(),
+      ])
+        .then(([hero, philosophy, selectedWorks, experience, contact]) => {
+          if (!isMounted) return;
+          setPortfolio({ hero, philosophy, selectedWorks, experience, contact });
+          setError("");
+        })
+        .catch((err) => {
+          if (!isMounted) return;
+          setError(err?.message || "Could not load portfolio data from the NestJS backend.");
+        })
+        .finally(() => {
+          if (isMounted) setIsLoading(false);
+        });
+
+      return () => {
+        isMounted = false;
+      };
+    }, [reloadCount]);
+
+    return { portfolio, isLoading, error, reload };
+  }
+  ```
+  1. `useState(true)` starts in loading state on mount, so the skeleton renders cleanly without calling `setState` synchronously inside `useEffect`.
+  2. `Promise.all([...])` fires all 5 HTTP `GET` requests simultaneously instead of waiting for one before starting the next.
+  3. `reloadCount` lets the Retry button re-trigger the `useEffect` fetch sequence cleanly via `reload()`.
+- **Where and how it is used in the project:** Used in `frontend/src/components/sections/PortfolioSections.js`.
+
+---
+
+### 3.5 `useNavigationData`
+- **Custom hook name:** `useNavigationData`
+- **File location:** `frontend/src/hooks/useNavigationData.js`
+- **Purpose of the hook:** Fetches header and footer navigation links, brand name, and CTA config from `GET /api/portfolio/navigation`.
+- **Why a custom hook was needed:** Both `Header.js` and `Footer.js` need navigation data from `/api/portfolio/navigation`; sharing a hook avoids duplicating `useEffect` fetch code in layout components.
+- **What problem it solves:** Initializes a minimal `DEFAULT_NAVIGATION` shell (`brandName`, `cta`, `links: []`, `footerLinks: []`) so the top bar and footer stay valid while loading or if the backend is offline (allowing `PortfolioSections`'s retry banner to stay clearly visible).
+- **Parameters and return values:**
+  - **Parameters:** None.
+  - **Returns:** `{ brandName, cta, links, footerLinks }`.
+- **Implementation & Line-by-line explanation:**
+  ```javascript
+  // frontend/src/hooks/useNavigationData.js (simplified)
+  function useNavigationData() {
+    const [navigation, setNavigation] = useState(DEFAULT_NAVIGATION);
+
+    useEffect(() => {
+      let isMounted = true;
+      fetchNavigation()
+        .then((apiNav) => {
+          if (isMounted && apiNav) setNavigation(apiNav);
+        })
+        .catch(() => {
+          // Keep minimal header/footer shell if backend is offline
+        });
+      return () => {
+        isMounted = false;
+      };
+    }, []);
+
+    return navigation;
+  }
+  ```
+- **Where and how it is used in the project:** Used in `frontend/src/components/layout/Header.js` and `frontend/src/components/layout/Footer.js`.
+
+---
+
+## 4. Backend Concepts (NestJS in JavaScript)
+
+NestJS organizes backend code into **three clear layers**:
+1. **Modules (`*.module.js`)** — Group related features together and connect dependencies.
+2. **Controllers (`*.controller.js`)** — Receive incoming HTTP requests (`GET`, `POST`, etc.) and return responses.
+3. **Services (`*.service.js`)** — Hold business logic and data access (kept completely separate from HTTP route code).
+
+### 4.1 Startup Wiring & `GET` Request Lifecycle
+1. **Startup:** `backend/src/main.js` calls `NestFactory.create(AppModule)`. `AppModule` loads `PortfolioModule`, `ProfileModule`, `ProjectsModule`, and `ExperienceModule`. Inside `ProjectsModule`, NestJS reads `imports: [PortfolioModule]`, creates `ProjectsService` with `PortfolioService` injected (`@Dependencies(PortfolioService)`), and creates `ProjectsController` with `ProjectsService` injected. `main.js` applies `/api`, CORS, `ResponseInterceptor`, `HttpExceptionFilter`, and Swagger (`/api/docs`).
+
+```text
+Browser / Next.js Frontend
+   │  GET http://localhost:3001/api/projects?tag=React
+   ▼
+1. CORS & Prefix Check (main.js)
+   │  Checks origin (http://localhost:3000), strips "/api"
+   ▼
+2. Route Matching (projects.controller.js)
+   │  Matches @Controller("projects") -> @Get()
+   │  @Bind(Query("tag")) extracts "React"
+   ▼
+3. Interceptor Entry (response.interceptor.js)
+   │  Calls next.handle() to run the controller method
+   ▼
+4. Controller -> Service -> Data
+   │  ProjectsController.getProjects("React")
+   │    -> ProjectsService.getSelectedWorks("React")
+   │      -> PortfolioService.getSection("selectedWorks")
+   │        -> reads PORTFOLIO_DATA in portfolio.data.js
+   ▼
+5a. Success Path (ResponseInterceptor)        5b. Error Path (HttpExceptionFilter)
+   Wraps return value into:                      If NotFoundException is thrown:
+   { success: true, data, timestamp }            { success: false, statusCode: 404, ... }
+   │                                             │
+   └──────────────────► HTTP JSON Response ◄─────┘
+```
+
+### 4.2 Modules (`@Module`)
+1. **Concept:** A NestJS **Module** (`@Module({ ... })`) groups controllers and providers for one feature domain.
+2. **Purpose:** Keeps `portfolio`, `profile`, `projects`, and `experience` clean and self-contained.
+3. **Implementation:** `backend/src/app.module.js` and `backend/src/modules/portfolio/portfolio.module.js`.
+   ```javascript
+   @Module({
+     controllers: [PortfolioController],
+     providers: [PortfolioService],
+     exports: [PortfolioService],
+   })
+   export class PortfolioModule {}
+   ```
+4. **Key takeaways:** `exports` shares `PortfolioService` so other modules can import `PortfolioModule` and reuse the single source of truth.
+
+### 4.3 Controllers, REST Routes, `@Bind`, `@Query`, and `@Param`
+1. **Concept:** **Controllers** map URL paths and HTTP methods (`@Get`) to JavaScript methods, using `@Bind(...)` to bind route and query parameters in pure JavaScript.
+2. **Problem:** TypeScript NestJS uses parameter decorators like `getProjects(@Query("tag") tag)`, but pure JavaScript + Babel does **not** support parameter decorators (`SyntaxError: Invalid or unexpected token`).
+3. **Implementation:** `backend/src/modules/projects/projects.controller.js`.
+   ```javascript
+   @Controller("projects")
+   @Dependencies(ProjectsService)
+   export class ProjectsController {
+     constructor(projectsService) {
+       this.projectsService = projectsService;
+     }
+
+     @Get()
+     @Bind(Query("tag"))
+     getProjects(tag) {
+       return this.projectsService.getSelectedWorks(tag);
+     }
+
+     @Get("tools")
+     getOtherTools() {
+       return this.projectsService.getOtherTools();
+     }
+
+     @Get(":id")
+     @Bind(Param("id"))
+     getProjectById(id) {
+       return this.projectsService.getProjectById(id);
+     }
+   }
+   ```
+4. **Key takeaways:** Always place static routes (`@Get("tools")`) before dynamic routes (`@Get(":id")`), and in JavaScript NestJS always place `@Bind(Query(...))` / `@Bind(Param(...))` above the method.
+
+### 4.4 Services (`@Injectable`) & Dependency Injection (`@Dependencies`)
+1. **Concept:** **Services** hold business logic/data access, and **Dependency Injection (DI)** passes them into constructors automatically.
+2. **Implementation:** `backend/src/modules/projects/projects.service.js`:
+   ```javascript
+   @Injectable()
+   @Dependencies(PortfolioService)
+   export class ProjectsService {
+     constructor(portfolioService) {
+       this.portfolioService = portfolioService;
+     }
+     ...
+   }
+   ```
+3. **Key takeaways:** Because JavaScript lacks TypeScript runtime parameter types, `@Dependencies(...)` tells NestJS which providers to inject into `constructor(...)`.
+
+### 4.5 Response Interceptor & Global Exception Filter
+1. **`ResponseInterceptor` (`backend/src/common/interceptors/response.interceptor.js`):** Uses RxJS `pipe(map(...))` to wrap every successful response in `{ success: true, data, timestamp }`.
+2. **`HttpExceptionFilter` (`backend/src/common/filters/http-exception.filter.js`):** Uses `@Catch()` to catch errors (like `NotFoundException` from `ProjectsService.getProjectById`) and return `{ success: false, statusCode, message, path, timestamp }`.
+3. **Project connection:** Registered globally in `backend/src/main.js`.
+
+### 4.6 Babel in `backend/` & Global Prefix / CORS
+1. **Babel (`backend/babel.config.json`):** Compiles ES modules and NestJS decorators (`@babel/preset-env` with `"targets": { "node": "current" }`, `@babel/plugin-proposal-decorators` `{ "legacy": true }`, `@babel/plugin-transform-class-properties` `{ "loose": true }`) for Node.js. *(The Next.js `frontend/` uses its own built-in SWC compiler and does not need Babel.)*
+2. **CORS & Global Prefix (`backend/src/main.js`):** `app.setGlobalPrefix("api")` prefixes all routes with `/api`, and `app.enableCors({ origin: appConfig.frontendOrigin })` allows `http://localhost:3000` to call `http://localhost:3001/api/...`.
+
+### 4.7 Swagger UI (`@nestjs/swagger`) & `backend/openapi.json`
+1. **Live Swagger UI (`backend/src/config/swagger.config.js`):** `DocumentBuilder` + `SwaggerModule.setup("docs", app, document, { useGlobalPrefix: true })` serves interactive docs at `/api/docs` and live OpenAPI JSON at `/api/docs-json`. Controllers use Babel-safe `@ApiTags`, `@ApiOperation`, `@ApiQuery`, `@ApiParam`, and `@ApiResponse` decorators.
+2. **Static `backend/openapi.json`:** A portable OpenAPI 3.0.3 spec checked into Git for importing into Postman/Insomnia/Bruno, viewing offline without running the server, sharing an API contract, and running automated QA contract checks.
 
 ---
 
 ## 5. General Architecture Concepts
 
-### 5.1 Separating Data from UI (`src/data/portfolioData.js`)
-1. **Concept:** Keeping static content and navigation arrays in a dedicated data module.
-2. **Purpose:** Separates *what* the portfolio says from *how* it is rendered.
-3. **Project connection:** `NAV_LINKS`, `HERO_DATA`, and `FOOTER_LINKS` live in `frontend/src/data/portfolioData.js` and are imported by `Header.js`, `HeroSection.js`, and `Footer.js`.
-4. **Key takeaways:** Updating a nav label or portrait path later requires editing one data object rather than hunting through JSX.
+### 5.1 Separating Data from UI (From Static Module to Backend Single Source of Truth)
+1. **Concept:** Keeping content and navigation arrays completely separate from React JSX—first in a local data file, then served exclusively from the NestJS backend.
+2. **Purpose:** Separates *what* the portfolio says from *how* it is rendered, so updating copy, roles, or projects happens in one place without editing component files.
+3. **Project connection:**
+   - Originally, copy lived in `frontend/src/data/portfolioData.js` (now kept only as a legacy reference snapshot and unused at runtime).
+   - Now `backend/src/modules/portfolio/data/portfolio.data.js` acts as the single source of truth, served via individual NestJS REST routes (`GET /api/portfolio/navigation`, `/api/profile/hero`, `/api/profile/philosophy`, `/api/projects`, `/api/experience`, `/api/profile/contact`) and consumed by `Header.js`, `Footer.js`, and `PortfolioSections.js`.
+4. **Key takeaways:** Keeping components purely presentational (`({ data }) => ...`) made switching from a local JS file to live NestJS API calls effortless with zero layout rewrites.

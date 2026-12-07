@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { FOOTER_LINKS } from "@/data/portfolioData";
+import useNavigationData from "@/hooks/useNavigationData";
 
 /**
  * Simple footer anchored at the bottom of the page.
  */
 function Footer() {
+  const { footerLinks } = useNavigationData();
+
   return (
     <footer className="w-full bg-white border-t-2 border-outline-variant py-6">
       <div className="max-w-7xl mx-auto px-margin-mobile md:px-margin flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -15,7 +19,7 @@ function Footer() {
         </div>
 
         <div className="flex items-center gap-6">
-          {FOOTER_LINKS.map((item) => (
+          {footerLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}

@@ -1,4 +1,3 @@
-import { CONTACT_DATA } from "@/data/portfolioData";
 import StickerBadge from "@/components/ui/StickerBadge";
 import Icon from "@/components/ui/Icon";
 import RevealBox from "@/components/ui/RevealBox";
@@ -8,7 +7,8 @@ import RevealBox from "@/components/ui/RevealBox";
  * Displays direct email/phone contact pills, external social links,
  * and a live availability status badge over a decorative corner bubble.
  */
-function ContactSection() {
+function ContactSection({ data }) {
+  if (!data) return null;
   const {
     badge,
     description,
@@ -16,7 +16,7 @@ function ContactSection() {
     phoneDisplay,
     phoneHref,
     socials,
-  } = CONTACT_DATA;
+  } = data;
 
   return (
     <section

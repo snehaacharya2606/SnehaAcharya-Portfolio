@@ -1,21 +1,9 @@
-import HeroSection from "@/components/sections/HeroSection";
-import PhilosophySection from "@/components/sections/PhilosophySection";
-import SelectedWorksSection from "@/components/sections/SelectedWorksSection";
-import ResumeSection from "@/components/sections/ResumeSection";
-import ContactSection from "@/components/sections/ContactSection";
+import PortfolioSections from "@/components/sections/PortfolioSections";
 
 /**
  * Home page of the portfolio.
- * Built section by section following the Soothing Bubblegum Stitch design.
+ * Renders PortfolioSections, which fetches each section from its NestJS endpoint.
  */
 export default function HomePage() {
-  return (
-    <div className="flex flex-col w-full">
-      <HeroSection />
-      <PhilosophySection />
-      <SelectedWorksSection />
-      <ResumeSection />
-      <ContactSection />
-    </div>
-  );
+  return <PortfolioSections />;
 }

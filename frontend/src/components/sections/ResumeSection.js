@@ -1,10 +1,9 @@
-import { RESUME_DATA } from "@/data/portfolioData";
 import StickerBadge from "@/components/ui/StickerBadge";
 import RevealBox from "@/components/ui/RevealBox";
 
-function ResumeSection() {
-  const { badge, title, subtitle, highlightPill, roles, skillPillars } =
-    RESUME_DATA;
+function ResumeSection({ data }) {
+  if (!data) return null;
+  const { badge, title, subtitle, highlightPill, roles, skillPillars } = data;
 
   return (
     <section

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { HERO_DATA } from "@/data/portfolioData";
 import StickerBadge from "@/components/ui/StickerBadge";
 import BubbleButton from "@/components/ui/BubbleButton";
 import Icon from "@/components/ui/Icon";
@@ -12,8 +11,10 @@ import InteractiveSticker from "@/components/ui/InteractiveSticker";
  * Left column: quirky sticker badges, display headline, intro bio, CTAs, and stat bar.
  * Right column: framed portrait card with floating stickers and availability pill.
  */
-function HeroSection() {
-  const { badges, statText, portrait } = HERO_DATA;
+function HeroSection({ data }) {
+  if (!data) return null;
+  const { badges, statText, portrait } = data;
+  const portraitSrc = portrait.imageUrl || portrait.src || "/images/sneha-portrait.jpg";
 
   return (
     <section className="w-full max-w-7xl mx-auto px-margin-mobile md:px-margin py-10 md:py-20 relative overflow-hidden">
@@ -145,7 +146,7 @@ function HeroSection() {
           <div className="bg-white p-4 rounded-3xl border-[3px] border-bubblegum-pink/40 pop-card-shadow spring-card relative group">
             <div className="overflow-hidden rounded-2xl bg-surface-container aspect-[3/4] relative border border-outline-variant">
               <Image
-                src={portrait.src}
+                src={portraitSrc}
                 alt={portrait.alt}
                 fill
                 priority

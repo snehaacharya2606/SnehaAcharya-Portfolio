@@ -1,4 +1,3 @@
-import { PHILOSOPHY_DATA } from "@/data/portfolioData";
 import StickerBadge from "@/components/ui/StickerBadge";
 import RevealBox from "@/components/ui/RevealBox";
 
@@ -13,8 +12,9 @@ const ICON_TONE_CLASSES = {
  * through an asymmetric 12-column editorial layout, a featured quote card,
  * and two supporting mindset pillar cards.
  */
-function PhilosophySection() {
-  const { badge, title, subtitle, quote, pillars } = PHILOSOPHY_DATA;
+function PhilosophySection({ data }) {
+  if (!data) return null;
+  const { badge, title, subtitle, quote, pillars } = data;
 
   return (
     <section
