@@ -9,6 +9,8 @@ A responsive, learning-focused full-stack portfolio website built **screen by sc
 ```text
 SnehaAcharya-Portfolio/
 ├── frontend/                   # Next.js (App Router, JavaScript, Tailwind CSS)
+│   ├── Dockerfile              # Multi-stage Next.js production image
+│   ├── .dockerignore
 │   ├── .env.example            # Frontend API base URL (NEXT_PUBLIC_API_URL)
 │   ├── public/
 │   │   └── images/             # Local image assets (sneha-portrait.jpg)
@@ -24,6 +26,8 @@ SnehaAcharya-Portfolio/
 │       ├── services/           # API client functions (portfolioService.js)
 │       └── styles/             # Centralized CSS variables (tokens.css)
 ├── backend/                    # NestJS (App Router API, pure JavaScript + Babel + Swagger)
+│   ├── Dockerfile              # Multi-stage NestJS/Babel production image
+│   ├── .dockerignore
 │   ├── package.json
 │   ├── babel.config.json
 │   ├── openapi.json            # Static OpenAPI 3.0 Swagger specification
@@ -34,6 +38,7 @@ SnehaAcharya-Portfolio/
 │       ├── config/             # app.config.js, swagger.config.js
 │       ├── common/             # filters/, interceptors/
 │       └── modules/            # portfolio/, profile/, projects/, experience/
+├── docker-compose.yml          # Orchestrates frontend + backend containers together
 ├── README.md
 ├── DESIGN.md
 ├── LEARNING.md
@@ -47,6 +52,7 @@ SnehaAcharya-Portfolio/
 - **Frontend:** React 19, Next.js 16 (App Router, pure JavaScript), Tailwind CSS v4 + CSS Variables
 - **Fonts:** `Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` via `next/font/google`
 - **Backend:** NestJS 11 (pure JavaScript compiled via Babel), `@nestjs/swagger` + `swagger-ui-express`, `nodemon`
+- **Containers:** Docker multi-stage `Dockerfile`s + Docker Compose (`docker-compose.yml`)
 
 ---
 
@@ -54,6 +60,7 @@ SnehaAcharya-Portfolio/
 
 - **Node.js:** v20+ (verified with `v24.21.0`)
 - **npm:** v10+ (verified with `11.19.0`)
+- **Docker Desktop** *(optional, for running both services via `docker compose`)*
 
 ---
 
@@ -101,6 +108,26 @@ npm run dev
 - **Interactive Swagger UI:** [http://localhost:3001/api/docs](http://localhost:3001/api/docs)
 - **Live OpenAPI JSON:** [http://localhost:3001/api/docs-json](http://localhost:3001/api/docs-json)
 - **Static OpenAPI 3.0 Spec File:** [backend/openapi.json](file:///c:/SnehaAcharya-Portfolio/backend/openapi.json)
+
+---
+
+## How to Run with Docker
+
+From the project root (`c:\SnehaAcharya-Portfolio`):
+
+```bash
+docker compose up --build
+```
+
+- Docker builds both production images (`backend` + `frontend`), waits for `GET /api/health` to pass, and serves:
+  - **Frontend:** [http://localhost:3000](http://localhost:3000)
+  - **Backend API:** [http://localhost:3001/api](http://localhost:3001/api)
+  - **Swagger UI:** [http://localhost:3001/api/docs](http://localhost:3001/api/docs)
+- To stop and remove the containers:
+
+```bash
+docker compose down
+```
 
 ---
 
@@ -191,4 +218,5 @@ The frontend does **not** load `frontend/src/data/portfolioData.js` at runtime. 
 - [x] Interactive animations (`useMouseParallax`, `useScrollProgress`, `InteractiveSticker`, `MotionToggle`)
 - [x] NestJS (JavaScript) Backend architecture & Swagger/OpenAPI docs (`backend/`)
 - [x] Connected Next.js frontend to individual NestJS endpoints (`GET /api/portfolio/navigation`, `/api/profile/hero`, `/api/profile/philosophy`, `/api/projects`, `/api/experience`, `/api/profile/contact`) with loading skeleton & retry UI
+- [x] Multi-stage Dockerfiles & Docker Compose setup (`frontend/Dockerfile`, `backend/Dockerfile`, `docker-compose.yml`)
 - [ ] Interactive Contact Form (`POST /api/contact`) + validation/database integration (next step)

@@ -982,3 +982,19 @@ Browser / Next.js Frontend
    - Originally, copy lived in `frontend/src/data/portfolioData.js` (now kept only as a legacy reference snapshot and unused at runtime).
    - Now `backend/src/modules/portfolio/data/portfolio.data.js` acts as the single source of truth, served via individual NestJS REST routes (`GET /api/portfolio/navigation`, `/api/profile/hero`, `/api/profile/philosophy`, `/api/projects`, `/api/experience`, `/api/profile/contact`) and consumed by `Header.js`, `Footer.js`, and `PortfolioSections.js`.
 4. **Key takeaways:** Keeping components purely presentational (`({ data }) => ...`) made switching from a local JS file to live NestJS API calls effortless with zero layout rewrites.
+
+---
+
+### 5.2 Multi-Stage Dockerfiles & Docker Compose (`Dockerfile` & `docker-compose.yml`)
+1. **Concept:** Packaging `frontend/` and `backend/` into isolated production containers using **multi-stage builds**, then orchestrating them together with **Docker Compose**.
+2. **Purpose:** Lets anyone build and start both services in one command (`docker compose up --build`) using identical Node.js (`node:22-alpine`) production environments regardless of host OS.
+3. **Problem:** Shipping raw `node_modules/` (including Babel CLI, ESLint, and dev tools) creates huge images, while starting `frontend` before `backend` is ready causes initial API calls to fail.
+4. **Implementation:** `frontend/Dockerfile`, `frontend/.dockerignore`, `backend/Dockerfile`, `backend/.dockerignore`, and `docker-compose.yml`.
+   - **Multi-stage builds (`AS builder` → `AS runner`):**
+     - In `backend/Dockerfile`, Stage 1 installs all dependencies (including `@babel/*`) and runs `npm run build` (`babel src -d dist`); Stage 2 installs only production dependencies (`npm ci --omit=dev`) and copies only `/app/dist`.
+     - In `frontend/Dockerfile`, Stage 1 runs `npm run build` (`next build --webpack`); Stage 2 copies `.next`, `public`, `next.config.mjs`, and production `node_modules`.
+   - **`.dockerignore` files:** Exclude `node_modules`, `.next`, `dist`, and `.env` so local Windows/host files aren't copied into Linux Alpine containers.
+   - **Non-root `USER node` + `--chown=node:node`:** Containers run as the unprivileged `node` user instead of `root`, and `--chown=node:node` on `.next` ensures Next.js `<Image>` optimization can write its cache without permission errors.
+   - **Build-time `ARG NEXT_PUBLIC_API_URL`:** Because `usePortfolioData` and `useNavigationData` run in the user's browser, Next.js needs `NEXT_PUBLIC_API_URL=http://localhost:3001/api` (the exposed host URL, *not* internal Docker hostname `backend:3001`) baked in during `next build`.
+   - **`healthcheck` + `depends_on` (`condition: service_healthy`):** `docker-compose.yml` polls `http://127.0.0.1:3001/api/health` inside the `backend` container using Node's built-in `fetch` before starting `frontend`.
+5. **Key takeaways:** Use `.dockerignore`, separate `builder` and `runner` stages with `--omit=dev`, run containers as non-root `USER node`, and remember that browser-side `NEXT_PUBLIC_*` env vars must resolve from the user's browser, not internal container DNS.
