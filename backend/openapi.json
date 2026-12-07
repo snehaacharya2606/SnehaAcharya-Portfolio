@@ -1,0 +1,289 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sneha Acharya Portfolio API",
+    "version": "1.0.0",
+    "description": "REST API serving portfolio sections (navigation, hero, philosophy, selected projects, experience timeline, skill pillars, and contact details). Successful responses are wrapped by ResponseInterceptor in { success, data, timestamp }."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "Local NestJS development server"
+    }
+  ],
+  "tags": [
+    { "name": "Health", "description": "Service availability check" },
+    { "name": "Portfolio", "description": "Aggregated portfolio payload and navigation links" },
+    { "name": "Profile", "description": "Hero, philosophy, and contact details" },
+    { "name": "Projects", "description": "Selected engineering works and workflow tools" },
+    { "name": "Experience", "description": "Career timeline and skill pillars" }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Check backend API health status",
+        "responses": {
+          "200": {
+            "description": "Service is healthy and responding.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio": {
+      "get": {
+        "tags": ["Portfolio"],
+        "summary": "Get complete portfolio payload",
+        "responses": {
+          "200": {
+            "description": "Returns navigation, hero, philosophy, selectedWorks, experience, and contact data.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/navigation": {
+      "get": {
+        "tags": ["Portfolio"],
+        "summary": "Get header and footer navigation links",
+        "responses": {
+          "200": {
+            "description": "Returns brand name, CTA, header nav links, and footer links.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/hero": {
+      "get": {
+        "tags": ["Profile"],
+        "summary": "Get Hero section data",
+        "responses": {
+          "200": {
+            "description": "Returns hero badges, headline, bio, stat text, and portrait.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/philosophy": {
+      "get": {
+        "tags": ["Profile"],
+        "summary": "Get Philosophy section data",
+        "responses": {
+          "200": {
+            "description": "Returns philosophy quote and mindset pillars.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile/contact": {
+      "get": {
+        "tags": ["Profile"],
+        "summary": "Get Contact section details",
+        "responses": {
+          "200": {
+            "description": "Returns email, phone, and social links.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "tags": ["Projects"],
+        "summary": "Get all projects (optionally filtered by tag)",
+        "parameters": [
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "description": "Filter projects by tech tag (e.g., React, NestJS, k6)",
+            "schema": { "type": "string", "example": "React" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns selectedWorks metadata and matching projects.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/tools": {
+      "get": {
+        "tags": ["Projects"],
+        "summary": "Get reporting and deployment tools",
+        "responses": {
+          "200": {
+            "description": "Returns Azure DevOps reporting and Jenkins/Docker deployment groups.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}": {
+      "get": {
+        "tags": ["Projects"],
+        "summary": "Get a single project by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project slug ID (e.g., fullstack-commerce, custom-utm-tracker)",
+            "schema": { "type": "string", "example": "fullstack-commerce" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the matching project.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProjectEnvelope" }
+              }
+            }
+          },
+          "404": {
+            "description": "Project with the specified ID was not found.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/experience": {
+      "get": {
+        "tags": ["Experience"],
+        "summary": "Get full experience timeline and skill pillars",
+        "responses": {
+          "200": {
+            "description": "Returns role history, summary, and skill pillars.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/experience/skills": {
+      "get": {
+        "tags": ["Experience"],
+        "summary": "Get skill pillars breakdown",
+        "responses": {
+          "200": {
+            "description": "Returns Full-Stack, Engineering & Delivery, and Testing skill pillars.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiSuccessEnvelope" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiSuccessEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "data": { "type": "object" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "HealthEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": { "type": "string", "example": "ok" },
+              "service": { "type": "string", "example": "sneha-portfolio-api" }
+            }
+          },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "fullstack-commerce" },
+          "category": { "type": "string", "example": "01 / FULL-STACK APPLICATION" },
+          "tone": { "type": "string", "enum": ["pink", "mint"] },
+          "delayMs": { "type": "number", "example": 0 },
+          "title": { "type": "string", "example": "Full-Stack Commerce & Web Platform" },
+          "description": { "type": "string" },
+          "highlight": { "type": "string", "nullable": true },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" },
+            "example": ["React", "NestJS", "PostgreSQL", "Tailwind CSS"]
+          }
+        }
+      },
+      "ProjectEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "data": { "$ref": "#/components/schemas/Project" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ApiErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "statusCode": { "type": "number", "example": 404 },
+          "message": {
+            "type": "string",
+            "example": "Project with id \"unknown\" was not found"
+          },
+          "path": { "type": "string", "example": "/api/projects/unknown" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}
