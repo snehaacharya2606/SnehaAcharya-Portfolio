@@ -965,7 +965,7 @@ Browser / Next.js Frontend
 
 ### 4.6 Babel in `backend/` & Global Prefix / CORS
 1. **Babel (`backend/babel.config.json`):** Compiles ES modules and NestJS decorators (`@babel/preset-env` with `"targets": { "node": "current" }`, `@babel/plugin-proposal-decorators` `{ "legacy": true }`, `@babel/plugin-transform-class-properties` `{ "loose": true }`) for Node.js. *(The Next.js `frontend/` uses its own built-in SWC compiler and does not need Babel.)*
-2. **CORS & Global Prefix (`backend/src/main.js`):** `app.setGlobalPrefix("api")` prefixes all routes with `/api`, and `app.enableCors({ origin: appConfig.frontendOrigin })` allows `http://localhost:3000` to call `http://localhost:3001/api/...`.
+2. **CORS & Global Prefix (`backend/src/main.js` & `backend/src/config/app.config.js`):** `app.setGlobalPrefix("api")` prefixes all routes with `/api`, and `app.enableCors({ origin: appConfig.frontendOrigin })` allows configured origins (such as `http://localhost:3000` or `https://sneha-acharya-portfolio.vercel.app`). `app.config.js` trims trailing `/` characters and supports comma-separated origins in `FRONTEND_ORIGIN` so trailing-slash mismatches never block browser `fetch()` calls.
 
 ### 4.7 Swagger UI (`@nestjs/swagger`) & `backend/openapi.json`
 1. **Live Swagger UI (`backend/src/config/swagger.config.js`):** `DocumentBuilder` + `SwaggerModule.setup("docs", app, document, { useGlobalPrefix: true })` serves interactive docs at `/api/docs` and live OpenAPI JSON at `/api/docs-json`. Controllers use Babel-safe `@ApiTags`, `@ApiOperation`, `@ApiQuery`, `@ApiParam`, and `@ApiResponse` decorators.

@@ -1,0 +1,99 @@
+def runCmd(String cmd) {
+  if (isUnix()) {
+    sh cmd
+  } else {
+    bat cmd
+  }
+}
+
+pipeline {
+  agent any
+
+  parameters {
+    string(
+      name: 'API_URL',
+      defaultValue: 'https://snehaacharya-portfolio.onrender.com/api',
+      description: 'Public NestJS API URL baked into Next.js during build'
+    )
+    booleanParam(
+      name: 'RUN_DOCKER_BUILD',
+      defaultValue: true,
+      description: 'Verify multi-stage Docker image build for frontend'
+    )
+    booleanParam(
+      name: 'DEPLOY_TO_CLOUD',
+      defaultValue: false,
+      description: 'Trigger Vercel deployment using Jenkins Secret Text credential VERCEL_DEPLOY_HOOK_URL'
+    )
+  }
+
+  options {
+    disableConcurrentBuilds()
+    timestamps()
+  }
+
+  environment {
+    NEXT_PUBLIC_API_URL = "${params.API_URL ?: 'https://snehaacharya-portfolio.onrender.com/api'}"
+    NEXT_TELEMETRY_DISABLED = '1'
+  }
+
+  stages {
+    stage('Install Dependencies') {
+      steps {
+        dir('frontend') {
+          runCmd('npm ci')
+        }
+      }
+    }
+
+    stage('Lint (ESLint)') {
+      steps {
+        dir('frontend') {
+          runCmd('npm run lint')
+        }
+      }
+    }
+
+    stage('Build (Next.js)') {
+      steps {
+        dir('frontend') {
+          runCmd('npm run build')
+        }
+      }
+    }
+
+    stage('Docker Image Build') {
+      when {
+        expression { return params.RUN_DOCKER_BUILD != false }
+      }
+      steps {
+        dir('frontend') {
+          runCmd("docker build --build-arg NEXT_PUBLIC_API_URL=${env.NEXT_PUBLIC_API_URL} -t sneha-portfolio-frontend:ci .")
+        }
+      }
+    }
+
+    stage('Deploy to Vercel') {
+      when {
+        expression { return params.DEPLOY_TO_CLOUD == true }
+      }
+      steps {
+        withCredentials([
+          string(credentialsId: 'VERCEL_DEPLOY_HOOK_URL', variable: 'VERCEL_DEPLOY_HOOK_URL')
+        ]) {
+          runCmd('node -e "fetch(process.env.VERCEL_DEPLOY_HOOK_URL, { method: \'POST\' }).then((r) => { if (!r.ok) throw new Error(\'Vercel hook HTTP \' + r.status); console.log(\'Vercel deploy triggered:\', r.status); }).catch((e) => { console.error(e.message); process.exit(1); })"')
+        }
+      }
+    }
+  }
+
+  post {
+    success {
+      echo 'Frontend pipeline completed cleanly.'
+    }
+    failure {
+      echo 'Frontend pipeline failed. Check stage logs above.'
+    }
+  }
+}
+

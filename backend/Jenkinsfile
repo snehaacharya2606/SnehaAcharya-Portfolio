@@ -1,0 +1,89 @@
+def runCmd(String cmd) {
+  if (isUnix()) {
+    sh cmd
+  } else {
+    bat cmd
+  }
+}
+
+pipeline {
+  agent any
+
+  parameters {
+    booleanParam(
+      name: 'RUN_DOCKER_BUILD',
+      defaultValue: true,
+      description: 'Verify multi-stage Docker image build for backend'
+    )
+    booleanParam(
+      name: 'DEPLOY_TO_CLOUD',
+      defaultValue: false,
+      description: 'Trigger Render deployment using Jenkins Secret Text credential RENDER_DEPLOY_HOOK_URL'
+    )
+  }
+
+  options {
+    disableConcurrentBuilds()
+    timestamps()
+  }
+
+  stages {
+    stage('Install Dependencies') {
+      steps {
+        dir('backend') {
+          runCmd('npm ci')
+        }
+      }
+    }
+
+    stage('Build (Babel)') {
+      steps {
+        dir('backend') {
+          runCmd('npm run build')
+        }
+      }
+    }
+
+    stage('Smoke Test (/api/health)') {
+      steps {
+        dir('backend') {
+          runCmd('node scripts/smoke-test.js')
+        }
+      }
+    }
+
+    stage('Docker Image Build') {
+      when {
+        expression { return params.RUN_DOCKER_BUILD != false }
+      }
+      steps {
+        dir('backend') {
+          runCmd('docker build -t sneha-portfolio-backend:ci .')
+        }
+      }
+    }
+
+    stage('Deploy to Render') {
+      when {
+        expression { return params.DEPLOY_TO_CLOUD == true }
+      }
+      steps {
+        withCredentials([
+          string(credentialsId: 'RENDER_DEPLOY_HOOK_URL', variable: 'RENDER_DEPLOY_HOOK_URL')
+        ]) {
+          runCmd('node -e "fetch(process.env.RENDER_DEPLOY_HOOK_URL, { method: \'POST\' }).then((r) => { if (!r.ok) throw new Error(\'Render hook HTTP \' + r.status); console.log(\'Render deploy triggered:\', r.status); }).catch((e) => { console.error(e.message); process.exit(1); })"')
+        }
+      }
+    }
+  }
+
+  post {
+    success {
+      echo 'Backend pipeline completed cleanly.'
+    }
+    failure {
+      echo 'Backend pipeline failed. Check stage logs above.'
+    }
+  }
+}
+
