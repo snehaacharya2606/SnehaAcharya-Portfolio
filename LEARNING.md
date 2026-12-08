@@ -998,3 +998,15 @@ Browser / Next.js Frontend
    - **Build-time `ARG NEXT_PUBLIC_API_URL`:** Because `usePortfolioData` and `useNavigationData` run in the user's browser, Next.js needs `NEXT_PUBLIC_API_URL=http://localhost:3001/api` (the exposed host URL, *not* internal Docker hostname `backend:3001`) baked in during `next build`.
    - **`healthcheck` + `depends_on` (`condition: service_healthy`):** `docker-compose.yml` polls `http://127.0.0.1:3001/api/health` inside the `backend` container using Node's built-in `fetch` before starting `frontend`.
 5. **Key takeaways:** Use `.dockerignore`, separate `builder` and `runner` stages with `--omit=dev`, run containers as non-root `USER node`, and remember that browser-side `NEXT_PUBLIC_*` env vars must resolve from the user's browser, not internal container DNS.
+
+---
+
+### 5.3 Separate Jenkins CI/CD Pipelines (`frontend/Jenkinsfile` & `backend/Jenkinsfile`)
+1. **Concept:** Automating build verification, health smoke tests, Docker image checks, and cloud deployments using **Jenkins Declarative Pipelines** (`Jenkinsfile`).
+2. **Purpose:** Gives `frontend/` and `backend/` independent CI/CD jobs so changing a CSS button doesn't force rebuilding the backend (and vice versa).
+3. **Implementation:** `frontend/Jenkinsfile`, `backend/Jenkinsfile`, and `backend/scripts/smoke-test.js`.
+   - **Cross-platform `runCmd` helper (`isUnix()`):** Checks `isUnix()` so the same pipeline runs `sh` on Linux/Docker Jenkins agents and `bat` on native Windows Jenkins without maintaining two files.
+   - **First-run safe `when` guards:** Because Jenkins parameters (`params.*`) are `null` on a brand-new job's very first run, `RUN_DOCKER_BUILD != false` enables Docker verification by default while `DEPLOY_TO_CLOUD == true` safely skips cloud deployment until you opt in.
+   - **Backend Smoke Test (`backend/scripts/smoke-test.js`):** Spawns `node dist/main.js` on a dedicated test port (`3101`), polls `GET /api/health` with `fetch()`, verifies `{ success: true, data: { status: "ok" } }`, and kills the child process in `finally`.
+   - **Deploy Hooks + `withCredentials`:** Uses Jenkins **Secret text** credentials (`VERCEL_DEPLOY_HOOK_URL`, `RENDER_DEPLOY_HOOK_URL`) passed via `process.env` into Node `fetch(..., { method: "POST" })` so secret URLs are masked in build logs and avoid shell-quoting bugs across Windows/Linux.
+4. **Key takeaways:** Always run automated lint, build, and `/api/health` smoke checks *before* triggering a deployment hook, and keep secret URLs inside Jenkins Credentials rather than hardcoding them in `Jenkinsfile`.

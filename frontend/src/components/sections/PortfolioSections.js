@@ -1,6 +1,7 @@
 "use client";
 
 import usePortfolioData from "@/hooks/usePortfolioData";
+import { API_BASE_URL } from "@/services/portfolioService";
 import HeroSection from "@/components/sections/HeroSection";
 import PhilosophySection from "@/components/sections/PhilosophySection";
 import SelectedWorksSection from "@/components/sections/SelectedWorksSection";
@@ -49,7 +50,7 @@ function PortfolioSections() {
           <p className="font-body-md text-sm text-on-surface-variant max-w-lg leading-relaxed">
             Make sure your NestJS backend is running on{" "}
             <code className="font-label-sm bg-marshmallow px-2 py-0.5 rounded border border-outline-variant">
-              http://localhost:3001/api
+              {API_BASE_URL}
             </code>{" "}
             (<code className="font-label-sm">cd backend &amp;&amp; npm run dev</code>).
             Details: {error}

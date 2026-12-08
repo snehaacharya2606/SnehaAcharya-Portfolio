@@ -9,6 +9,7 @@ A responsive, learning-focused full-stack portfolio website built **screen by sc
 ```text
 SnehaAcharya-Portfolio/
 ├── frontend/                   # Next.js (App Router, JavaScript, Tailwind CSS)
+│   ├── Jenkinsfile             # Frontend CI/CD pipeline (lint, build, Docker check, Vercel hook)
 │   ├── Dockerfile              # Multi-stage Next.js production image
 │   ├── .dockerignore
 │   ├── .env.example            # Frontend API base URL (NEXT_PUBLIC_API_URL)
@@ -26,6 +27,9 @@ SnehaAcharya-Portfolio/
 │       ├── services/           # API client functions (portfolioService.js)
 │       └── styles/             # Centralized CSS variables (tokens.css)
 ├── backend/                    # NestJS (App Router API, pure JavaScript + Babel + Swagger)
+│   ├── Jenkinsfile             # Backend CI/CD pipeline (Babel build, smoke test, Docker check, Render hook)
+│   ├── scripts/
+│   │   └── smoke-test.js       # Starts compiled server on port 3101 & verifies GET /api/health
 │   ├── Dockerfile              # Multi-stage NestJS/Babel production image
 │   ├── .dockerignore
 │   ├── package.json
@@ -53,6 +57,7 @@ SnehaAcharya-Portfolio/
 - **Fonts:** `Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` via `next/font/google`
 - **Backend:** NestJS 11 (pure JavaScript compiled via Babel), `@nestjs/swagger` + `swagger-ui-express`, `nodemon`
 - **Containers:** Docker multi-stage `Dockerfile`s + Docker Compose (`docker-compose.yml`)
+- **CI/CD Pipelines:** Jenkins Declarative Pipelines (`frontend/Jenkinsfile`, `backend/Jenkinsfile`)
 
 ---
 
@@ -61,6 +66,7 @@ SnehaAcharya-Portfolio/
 - **Node.js:** v20+ (verified with `v24.21.0`)
 - **npm:** v10+ (verified with `11.19.0`)
 - **Docker Desktop** *(optional, for running both services via `docker compose`)*
+- **Jenkins** *(optional, for running `frontend/Jenkinsfile` and `backend/Jenkinsfile`)*
 
 ---
 
@@ -131,6 +137,24 @@ docker compose down
 
 ---
 
+## CI/CD with Jenkins (`frontend/Jenkinsfile` & `backend/Jenkinsfile`)
+
+Two separate Jenkins Declarative Pipelines let you verify and deploy `frontend/` and `backend/` independently (compatible with both Windows `bat` and Linux/Docker `sh` via `isUnix()`):
+
+1. **Create two Pipeline jobs in your local Jenkins:**
+   - **Job 1 (`portfolio-frontend`):** Pipeline script from SCM → Script Path: `frontend/Jenkinsfile`
+   - **Job 2 (`portfolio-backend`):** Pipeline script from SCM → Script Path: `backend/Jenkinsfile`
+2. **Run CI & Docker Verification (works immediately with default parameters):**
+   - `frontend/Jenkinsfile`: `npm ci` → `npm run lint` → `npm run build` → `docker build` (`RUN_DOCKER_BUILD = true`)
+   - `backend/Jenkinsfile`: `npm ci` → `npm run build` → `node scripts/smoke-test.js` (`/api/health` on port `3101`) → `docker build`
+3. **Optional Cloud Deploy (`DEPLOY_TO_CLOUD = true`):**
+   - Add two **Secret text** credentials in **Manage Jenkins → Credentials**:
+     - `VERCEL_DEPLOY_HOOK_URL` (from Vercel Project Settings → Git → Deploy Hooks)
+     - `RENDER_DEPLOY_HOOK_URL` (from Render Service Settings → Deploy Hook)
+   - Trigger **Build with Parameters** and check `DEPLOY_TO_CLOUD` to deploy to Vercel / Render.
+
+---
+
 ## Available Scripts
 
 ### Frontend (`frontend/`)
@@ -149,6 +173,7 @@ docker compose down
 | `npm run dev` | Starts the NestJS dev server with `nodemon` + `babel-node` auto-reload |
 | `npm run build` | Compiles `backend/src/` into `backend/dist/` via Babel |
 | `npm start` | Runs the compiled production build (`node dist/main.js`) |
+| `npm run smoke-test` | Boots the compiled build on port `3101` and verifies `GET /api/health` |
 
 ---
 
@@ -219,4 +244,5 @@ The frontend does **not** load `frontend/src/data/portfolioData.js` at runtime. 
 - [x] NestJS (JavaScript) Backend architecture & Swagger/OpenAPI docs (`backend/`)
 - [x] Connected Next.js frontend to individual NestJS endpoints (`GET /api/portfolio/navigation`, `/api/profile/hero`, `/api/profile/philosophy`, `/api/projects`, `/api/experience`, `/api/profile/contact`) with loading skeleton & retry UI
 - [x] Multi-stage Dockerfiles & Docker Compose setup (`frontend/Dockerfile`, `backend/Dockerfile`, `docker-compose.yml`)
+- [x] Separate Jenkins CI/CD pipelines (`frontend/Jenkinsfile`, `backend/Jenkinsfile`, `backend/scripts/smoke-test.js`)
 - [ ] Interactive Contact Form (`POST /api/contact`) + validation/database integration (next step)
