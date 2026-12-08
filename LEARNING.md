@@ -1010,3 +1010,137 @@ Browser / Next.js Frontend
    - **Backend Smoke Test (`backend/scripts/smoke-test.js`):** Spawns `node dist/main.js` on a dedicated test port (`3101`), polls `GET /api/health` with `fetch()`, verifies `{ success: true, data: { status: "ok" } }`, and kills the child process in `finally`.
    - **Deploy Hooks + `withCredentials`:** Uses Jenkins **Secret text** credentials (`VERCEL_DEPLOY_HOOK_URL`, `RENDER_DEPLOY_HOOK_URL`) passed via `process.env` into Node `fetch(..., { method: "POST" })` so secret URLs are masked in build logs and avoid shell-quoting bugs across Windows/Linux.
 4. **Key takeaways:** Always run automated lint, build, and `/api/health` smoke checks *before* triggering a deployment hook, and keep secret URLs inside Jenkins Credentials rather than hardcoding them in `Jenkinsfile`.
+
+---
+
+### 5.4 Large-Scale Industry CI/CD Pipeline Stages (Why Every Stage Exists + Examples)
+
+In small projects, a pipeline mainly checks `lint` + `build` and triggers a deploy hook. In large-scale engineering teams (fintech, SaaS, e-commerce), thousands of users depend on uptime, so pipelines act as an automated **quality, security, and release gate** before code ever reaches production.
+
+#### End-to-End Industry Flow
+```text
+1. Checkout & Secret Scan ─▶ 2. Deterministic Install ─▶ 3. Lint & Typecheck ─▶ 4. Unit & Integration Tests
+   ─▶ 5. Security Scans (SAST / SCA / Image) ─▶ 6. Build & Smoke Test ─▶ 7. Push Immutable Artifact (ECR / GHCR)
+   ─▶ 8. Deploy to Staging ─▶ 9. E2E (Playwright) & Load Tests ─▶ 10. Canary / Blue-Green Production Deploy
+   ─▶ 11. Synthetic Health Monitoring, Alerts & Auto-Rollback
+```
+
+#### Stage-by-Stage Breakdown (With Examples & How It Maps to This Repo)
+
+| Stage | Why Industry Runs It | Example Commands / Tools | Status in Our Project |
+| :--- | :--- | :--- | :--- |
+| **1. Checkout & Secret Scan** | Pulls exact Git commit and blocks commits containing leaked `.env` keys, DB passwords, or tokens before build starts. | `checkout scm`, `gitleaks detect --source .` | `Checkout SCM` active in both `Jenkinsfile`s |
+| **2. Deterministic Install** | Uses lockfile-strict installs so Jenkins builds the *exact* same dependency tree tested locally—never silently upgrading packages. | `npm ci` (uses `package-lock.json`) | Active in `frontend/Jenkinsfile` & `backend/Jenkinsfile` |
+| **3. Static Analysis (Lint & Typecheck)** | Fast-fail (~20–40s) check that catches syntax errors, React hook bugs, and style violations before expensive test suites run. | `npm run lint`, `prettier --check .`, `tsc --noEmit` | `npm run lint` (`ESLint`) active in `frontend/Jenkinsfile` |
+| **4. Unit & Integration Tests** | Verifies business logic (services, controllers, UI state) and tests DB queries against a temporary test database container. Usually enforces minimum code coverage (e.g. 80%). | `jest --coverage`, `supertest` against ephemeral PostgreSQL | Upcoming (next natural upgrade alongside PostgreSQL) |
+| **5. Security Scanning (SAST / SCA / Container)** | Finds known vulnerable npm packages (**SCA**), risky code patterns like SQL injection/XSS (**SAST**), and OS vulnerabilities inside Docker images. | `npm audit --audit-level=high`, SonarQube, Snyk, `trivy image app:sha` | Not yet added |
+| **6. Build & Package Artifact** | Compiles frontend/backend once and packages an immutable Docker image tagged with the Git SHA (`app:9f3c21a`)—**Build Once, Deploy Everywhere**. | `npm run build`, `docker build -t api:${GIT_COMMIT} .` | `npm run build` + `docker build` active in both `Jenkinsfile`s |
+| **7. Smoke Test (Boot Check)** | Boots the compiled app locally on an isolated port and pings `/api/health` to guarantee the build didn't break startup wiring or DI. | `node scripts/smoke-test.js` (`GET /api/health`) | Active in `backend/Jenkinsfile` (port `3101`) |
+| **8. Push to Container Registry** | Uploads the tested, immutable Docker image to a central registry so staging and production pull the *exact* same bytes (also enables instant rollback by tag). | `docker push ghcr.io/org/api:${GIT_COMMIT}` | Not yet added (Vercel/Render build from GitHub today) |
+| **9. Staging Deploy + E2E & Load Tests** | Deploys to a production-mirror **Staging** environment and runs real browser flows (**Playwright**) and traffic stress tests (**k6**) before real users see changes. | `npx playwright test`, `k6 run load-test.js` | Not yet added |
+| **10. Production Rollout (Blue-Green / Canary)** | Avoids downtime and reduces blast radius: **Canary** sends 5% → 25% → 100% traffic to the new version; **Blue-Green** keeps the old version warm for 1-click rollback. | Kubernetes / Argo Rollouts / ECS + optional Jenkins `input` approval | Deploy Hook triggers Render / Vercel rollout |
+| **11. Post-Deploy Verify & Notify** | Confirms live production `/api/health`, alerts Slack/Teams on pass/fail, and auto-rolls back if `5xx` error rates spike. | Slack webhook in `post { failure { ... } }`, Datadog/Prometheus alerts | Console summary in `post { success / failure }` |
+
+#### Reference Example: Industry-Grade `Jenkinsfile` Pattern
+*(Example below illustrates how large-scale teams combine parallel checks, security scans, registry push, staging Playwright tests, and manual production approval—beyond what our portfolio repo runs today.)*
+
+```groovy
+pipeline {
+  agent any
+
+  environment {
+    IMAGE_TAG = "${env.GIT_COMMIT.take(7)}"
+    REGISTRY  = "ghcr.io/example-org/portfolio-api"
+  }
+
+  stages {
+    stage('Install') {
+      steps {
+        sh 'npm ci'
+      }
+    }
+
+    // Run fast static & security checks in parallel to cut pipeline time in half
+    stage('Quality & Security Gates') {
+      parallel {
+        stage('Lint')        { steps { sh 'npm run lint' } }
+        stage('Unit Tests')  { steps { sh 'npm test -- --coverage' } }
+        stage('Audit Deps')  { steps { sh 'npm audit --audit-level=high' } }
+      }
+    }
+
+    stage('Build & Scan Image') {
+      steps {
+        sh "docker build -t ${REGISTRY}:${IMAGE_TAG} ."
+        sh "trivy image --severity HIGH,CRITICAL --exit-code 1 ${REGISTRY}:${IMAGE_TAG}"
+      }
+    }
+
+    stage('Push Artifact') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'REGISTRY_CREDS', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
+          sh 'echo "$PASS" | docker login ghcr.io -u "$USER" --password-stdin'
+          sh "docker push ${REGISTRY}:${IMAGE_TAG}"
+        }
+      }
+    }
+
+    stage('Deploy Staging & Run Playwright E2E') {
+      steps {
+        sh "./scripts/deploy.sh staging ${IMAGE_TAG}"
+        sh 'npx playwright test'
+      }
+    }
+
+    stage('Production Approval & Canary Rollout') {
+      input {
+        message "Staging E2E passed for ${IMAGE_TAG}. Roll out to production?"
+        ok "Deploy to Production"
+      }
+      steps {
+        sh "./scripts/deploy.sh production ${IMAGE_TAG} --canary=10%"
+        sh "./scripts/verify-error-rate.sh --promote-if-healthy"
+      }
+    }
+  }
+
+  post {
+    failure {
+      echo "Pipeline failed! Alerting team channel and keeping previous production version active."
+    }
+  }
+}
+```
+
+#### Key Takeaways
+- **Fail fast:** Put fast, cheap checks (`npm ci`, `ESLint`, unit tests) *first* so broken commits stop in 30 seconds instead of wasting 10 minutes on Docker/E2E runs.
+- **Build once, deploy many:** Real production pipelines never rebuild source code separately on staging and production—they build **one** immutable Docker image (`api:9f3c21a`), test that exact image in staging, and promote it to production.
+- **QA + DevOps bridge:** As a QA-grounded engineer, Stages **4 (Integration Tests)**, **7 (Smoke Tests)**, and **9 (Playwright E2E)** are where automated testing directly protects production releases.
+
+---
+
+### 5.5 Production Deployment, CORS Debugging & Local Jenkins Operations
+
+This section captures the real-world production setup and troubleshooting lessons solved while deploying this portfolio to **Render + Vercel** and wiring up **local Jenkins**:
+
+1. **Split Production Hosting (`Vercel` + `Render`) & Keeping `frontend/` + `backend/` Separate:**
+   - **Why keep `frontend/` and `backend/` separate (monorepo):** Next.js (`frontend/`) uses SWC + Tailwind v4, while NestJS (`backend/`) uses Babel + `@babel/plugin-proposal-decorators` + Swagger. Keeping them as two directories inside one Git repo lets each deploy independently using **Root Directory** (`frontend` on Vercel, `backend` on Render).
+   - **Why `backend/src/` was NOT renamed to `api/`:** On Vercel, every `.js` file inside an `api/` directory becomes its own serverless route. Renaming NestJS `src/` to `api/` would break NestJS modules/services. Keeping `src/` intact allows standard Node/Docker hosting on Render (and Docker Compose locally).
+   - **Note on Docker vs. Vercel:** Vercel does not execute `docker-compose.yml` or custom Dockerfiles—it runs `npm run build` natively for Next.js. Render (or container hosts) can use `backend/Dockerfile` or `npm run build && npm start`.
+
+2. **Next.js `NEXT_PUBLIC_*` Variables on Vercel (`Config` vs `Secret` + Build-Time Baking):**
+   - **Build-time inlining:** Variables prefixed with `NEXT_PUBLIC_` (like `NEXT_PUBLIC_API_URL` in `frontend/src/services/portfolioService.js`) are embedded into the browser JavaScript bundle *during `next build`*. Changing them in Vercel requires **Redeploy** (with **Use existing Build Cache** unchecked) before the live site sees the new URL.
+   - **Vercel `Config` vs `Secret`:** Vercel rejects saving `NEXT_PUBLIC_*` variables as `Secret` (since browser bundles are public to every visitor) and locks an already-saved `Secret` from switching types—requiring deleting and recreating it as `Config`.
+   - **Accurate error telemetry (`PortfolioSections.js`):** Exporting `API_BASE_URL` from `portfolioService.js` and displaying `{API_BASE_URL}` inside `PortfolioSections.js` ensures the Retry error card shows the *actual* API URL baked into the build instead of a misleading hardcoded `localhost:3001` string.
+
+3. **CORS Debugging in Browser DevTools & Trailing-Slash Normalization:**
+   - **What happened in DevTools:** Even when Render returned HTTP `200 OK` on `GET /api/portfolio/navigation`, Chrome blocked the response with `CORS error` because `Access-Control-Allow-Origin` was `https://sneha-acharya-portfolio.vercel.app/` (with a trailing `/`), while browsers always send `Origin: https://sneha-acharya-portfolio.vercel.app` (without `/`).
+   - **Code fix (`backend/src/config/app.config.js`):** Normalizes `FRONTEND_ORIGIN` by splitting on commas (supporting multiple origins like `http://localhost:3000,https://sneha-acharya-portfolio.vercel.app`) and stripping any trailing `/` with `.replace(/\/+$/, "")`.
+   - **How to verify frontend → backend sync fast:** Open Chrome DevTools (`F12`) → **Network** → **Fetch/XHR** to confirm all 6 live endpoints (`navigation`, `hero`, `philosophy`, `projects`, `experience`, `contact`) return `200` from Render, inspect **Response Headers** (`Access-Control-Allow-Origin`), and test stopping the backend to confirm the **Retry API Connection** card appears with zero static fallback.
+
+4. **Operating Local Jenkins on Windows:**
+   - **GitHub Private Repo Authentication:** GitHub blocks account passwords over HTTPS (`status code 128`). Jenkins needs a **GitHub Personal Access Token (PAT)** saved as `Username with password`.
+   - **Credential Types Matter (`Secret text` vs `Username with password`):** Our `Jenkinsfile` `withCredentials([string(...)])` requires **Kind = `Secret text`** (`RENDER_DEPLOY_HOOK_URL`, `VERCEL_DEPLOY_HOOK_URL`)—never `Username with password`.
+   - **Deploy Hook URL vs Live API URL:** Cloud deploy hooks (`https://api.render.com/deploy/srv-...` and `https://api.vercel.com/v1/integrations/deploy/...`) are private webhook URLs from Service/Project Settings that trigger a rebuild from GitHub—distinct from your live `/api` endpoint URL.
+   - **Windows Service User & `PATH` for Docker:** A Jenkins service running as `LocalSystem` often lacks Docker Desktop's CLI in System `Path` (`C:\Program Files\Docker\Docker\resources\bin`) and cannot reach Docker Desktop's user pipe (`dockerDesktopLinuxEngine`). Adding Docker to System `Path`, switching the Jenkins service **Log On** account in `services.msc` to your Windows user, and restarting Jenkins resolves both.
+   - **Reading Logs & Stage View Matrix:** Installing the **`Pipeline: Stage View`** plugin renders the build/stage grid directly on the job **Status** page below Permalinks, while clicking **`#<build>` → Console Output** always provides complete logs even if a plugin popover appears blank.
